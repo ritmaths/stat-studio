@@ -1,0 +1,2634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StatStudio</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --mean: #d97706;
+      --median: #059669;
+      --danger: #dc2626;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* Sticky Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover { background: #f1f5f9; color: var(--text); }
+    .nav-btn.active {
+      background: #eff6ff;
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      padding: 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .view.active { display: block; }
+
+    /* Home */
+    .hero { text-align: center; margin: 24px 0 28px; }
+    .hero h1 { margin: 0; font-size: 2rem; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+    .module-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .module-card:hover { transform: translateY(-2px); border-color: #93c5fd; }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .badge-active { background: #dcfce7; color: #166534; }
+    .module-card h2 { margin: 0; font-size: 1.05rem; }
+
+    /* About the Author */
+    .author-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-top: 26px;
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .author-card { flex-direction: column; text-align: center; }
+    }
+    .author-photo-placeholder {
+      flex: 0 0 150px;
+      width: 150px;
+      height: 180px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+      border: 2px dashed #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1e40af;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+      padding: 12px;
+      overflow: hidden;
+    }
+    .author-photo-placeholder img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .author-content { flex: 1; min-width: 0; }
+    .author-content h3 { margin: 0 0 10px; font-size: 1.2rem; color: var(--text); }
+    .author-content p {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      color: #334155;
+      line-height: 1.6;
+    }
+    .author-content p:last-child { margin-bottom: 0; }
+    .author-content a, .app-footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .author-content a:hover, .app-footer a:hover { text-decoration: underline; }
+
+    /* Buttons */
+    .btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn.active {
+      background: #eff6ff;
+      color: var(--primary);
+      border-color: #93c5fd;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+    }
+
+    /* Layout & Panels */
+    .split {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .panel-header h3, .panel-header h4 { margin: 0; font-size: 1rem; }
+
+    .table-wrap {
+      max-height: 600px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; position: sticky; top: 0; z-index: 1; }
+    td input[type="number"] {
+      width: 72px;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+
+    /* Plots Grid */
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .plots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .plot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .plot-card.hidden { display: none; }
+    .plot-card.focused { grid-column: 1 / -1; }
+    .plot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .plot-head h4 { margin: 0; font-size: 0.95rem; }
+    svg { width: 100%; height: auto; display: block; }
+
+    /* Inputs & Stat Cards */
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 700px) { .inputs-grid { grid-template-columns: repeat(2, 1fr); } }
+    .input-box label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .input-box input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 1.3rem; font-weight: 700; margin-top: 2px; }
+    .stat-mean { color: var(--mean); }
+    .stat-median { color: var(--median); }
+    .stat-danger { color: var(--danger); }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    /* Module 2 */
+    .m2-body {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .m2-body { grid-template-columns: 1fr; } }
+    .calc-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      min-width: 0;
+    }
+    .calc-box h4 { margin: 0 0 10px; font-size: 0.98rem; }
+    .formula-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.83rem;
+      margin-bottom: 10px;
+      overflow-x: auto;
+    }
+    .freq-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .freq-table th, .freq-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .freq-table th { background: #f8fafc; font-weight: 600; }
+    .freq-table tr.total-row td { font-weight: 700; background: #f1f5f9; }
+
+    /* Module 3 */
+    .m3-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) { .m3-grid { grid-template-columns: 1fr; } }
+    .m3-section-gap { margin-top: 14px; }
+    .m3-local-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Module 4 */
+    .m4-controls {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .m4-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .m4-field select, .m4-field input[type="number"] {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.9rem;
+    }
+    .m4-field input[type="range"] {
+      width: 140px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .m4-plots {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .m4-plots { grid-template-columns: 1fr; } }
+    .m4-calc-section {
+      margin-top: 22px;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+    .m4-calc-section > h3 { margin: 0 0 14px; font-size: 1.08rem; }
+    .m4-calc-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .m4-calc-grid { grid-template-columns: 1fr; } }
+    .compare-line {
+      font-size: 0.86rem;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .worked-details {
+      margin-top: 18px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .worked-details summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; outline: none; }
+    .worked-body { margin-top: 12px; display: grid; gap: 8px; }
+
+    /* CLT Box */
+    .clt-box {
+      margin-top: 20px;
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+      border: 2px solid #93c5fd;
+      border-left: 6px solid var(--primary);
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+    }
+    .clt-box-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .clt-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .clt-box h3 { margin: 0; font-size: 1.15rem; color: #1e3a8a; }
+    .clt-statement { margin: 0 0 14px; font-size: 0.95rem; color: #0f172a; line-height: 1.55; }
+    .clt-formulas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .clt-formula-card {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #1e3a8a;
+      text-align: center;
+    }
+    .clt-note {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px dashed #93c5fd;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    /* Module 5: Birthday Paradox */
+    .bp-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .bp-match-card { border-width: 2px; transition: background 0.2s, border-color 0.2s; }
+    .bp-match-card.no-match {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+    .bp-match-card.has-match {
+      background: #fef2f2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+    .bp-match-detail { font-size: 0.82rem; margin-top: 4px; font-weight: 500; line-height: 1.35; }
+    .bp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 16px;
+    }
+    @media (max-width: 960px) { .bp-grid { grid-template-columns: 1fr; } }
+    .bp-stack {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bp-empty { text-align: center; color: var(--muted); font-size: 0.9rem; padding: 36px 16px; }
+    .bp-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+    .bp-item.match {
+      background: #fef2f2;
+      border: 2px solid #dc2626;
+      box-shadow: 0 1px 4px rgba(220, 38, 38, 0.14);
+    }
+    .bp-item-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .bp-idx { font-size: 0.78rem; font-weight: 700; color: var(--muted); min-width: 30px; }
+    .bp-date { font-weight: 600; color: var(--text); }
+    .bp-day {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .bp-match-badge {
+      background: #dc2626;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .bp-formula-box {
+      margin-top: 18px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .bp-formula-box h4 { margin: 0 0 8px; font-size: 0.98rem; }
+
+    /* Modules 6, 7, 8: Compact Side-by-Side Split Layout */
+    .ht-split {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .ht-split { grid-template-columns: 1fr; }
+    }
+    .ht-controls {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+    .ht-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .ht-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      flex-wrap: wrap;
+    }
+    .ht-group .btn {
+      padding: 5px 8px;
+      font-size: 0.78rem;
+    }
+    .ht-group input[type="number"] {
+      width: 72px;
+      padding: 5px 7px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.86rem;
+    }
+    .ht-sliders {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .ht-slider-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .ht-slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.81rem;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .ht-slider-head span:last-child {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--primary);
+    }
+    .ht-slider-box input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .ht-group-box {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      display: grid;
+      gap: 6px;
+    }
+    .ht-group-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .ht-stage {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .ht-ci-wrap {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .ht-readout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .ht-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .ht-card-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
+    }
+    .ht-card-val {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .ht-card-sub {
+      font-size: 0.79rem;
+      color: #475569;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+    .ht-decision { border-width: 2px; }
+    .ht-decision.reject {
+      background: #fef2f2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+    .ht-decision.fail {
+      background: #ecfdf5;
+      border-color: #059669;
+      color: #065f46;
+    }
+    .ht-decision .ht-card-val {
+      color: inherit;
+      font-family: inherit;
+      font-size: 1.08rem;
+    }
+    .ht-decision .ht-card-sub { color: inherit; }
+
+    /* Footer */
+    .app-footer {
+      display: none;
+      text-align: center;
+      padding: 18px 24px 28px;
+      margin-top: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* Tooltip */
+    #tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.78rem;
+      padding: 5px 8px;
+      border-radius: 6px;
+      display: none;
+      z-index: 999;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" onclick="showView('home')">StatStudio</div>
+    <nav>
+      <button class="nav-btn active" id="nav-home" onclick="showView('home')">Home</button>
+      <button class="nav-btn" id="nav-plots" onclick="showView('plots')">1. Different Types of Plots</button>
+      <button class="nav-btn" id="nav-mmm" onclick="showView('mmm')">2. Mean, Median, Mode</button>
+      <button class="nav-btn" id="nav-sd" onclick="showView('sd')">3. Standard Deviation</button>
+      <button class="nav-btn" id="nav-sampling" onclick="showView('sampling')">4. Sampling Distribution</button>
+      <button class="nav-btn" id="nav-birthday" onclick="showView('birthday')">5. Birthday Paradox</button>
+      <button class="nav-btn" id="nav-ht-concept" onclick="showView('ht-concept')">6. Hypothesis Testing</button>
+      <button class="nav-btn" id="nav-ztest" onclick="showView('ztest')">7. Z-Test</button>
+      <button class="nav-btn" id="nav-ztest2" onclick="showView('ztest2')">8. Two-Sample Z-Test</button>
+    </nav>
+  </header>
+
+  <!-- HOME VIEW -->
+  <section id="view-home" class="view active">
+    <div class="hero">
+      <h1>StatStudio</h1>
+    </div>
+    <div class="card-grid">
+      <div class="module-card" onclick="showView('plots')">
+        <span class="badge badge-active">Active</span>
+        <h2>1. Different Types of Plots</h2>
+      </div>
+      <div class="module-card" onclick="showView('mmm')">
+        <span class="badge badge-active">Active</span>
+        <h2>2. Mean, Median, Mode</h2>
+      </div>
+      <div class="module-card" onclick="showView('sd')">
+        <span class="badge badge-active">Active</span>
+        <h2>3. Standard Deviation</h2>
+      </div>
+      <div class="module-card" onclick="showView('sampling')">
+        <span class="badge badge-active">Active</span>
+        <h2>4. Sampling Distribution</h2>
+      </div>
+      <div class="module-card" onclick="showView('birthday')">
+        <span class="badge badge-active">Active</span>
+        <h2>5. Birthday Paradox</h2>
+      </div>
+      <div class="module-card" onclick="showView('ht-concept')">
+        <span class="badge badge-active">Active</span>
+        <h2>6. Hypothesis Testing (Conceptual)</h2>
+      </div>
+      <div class="module-card" onclick="showView('ztest')">
+        <span class="badge badge-active">Active</span>
+        <h2>7. Z-Test</h2>
+      </div>
+      <div class="module-card" onclick="showView('ztest2')">
+        <span class="badge badge-active">Active</span>
+        <h2>8. Two-Sample Z-Test</h2>
+      </div>
+    </div>
+
+    <div class="author-card">
+      <div class="author-photo-placeholder">
+        <!-- Replace with: <img src="your-image.jpg" alt="Dr. Srikantha N" /> -->
+        Photo Placeholder
+      </div>
+      <div class="author-content">
+        <h3>About the Author</h3>
+        <p>
+          <a href="https://ritmaths.github.io/my-website-srikantha/" target="_blank" rel="noopener noreferrer">Dr. Srikantha N</a>
+          is a faculty member in the Department of Mathematics at Ramaiah Institute of Technology (RIT), Bengaluru,
+          bringing over 13 years of teaching experience and 7 years of active research. A dedicated academic speaker,
+          he has delivered invited lectures on core mathematical topics and computational tools including Linear Algebra,
+          GeoGebra, Maple, and Integral Transforms. Driven by a simple philosophy—<em>learning mathematics through visualization</em>—he
+          designs interactive tools to make abstract concepts intuitive.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 1: DIFFERENT TYPES OF PLOTS -->
+  <section id="view-plots" class="view">
+    <div class="split">
+      <div class="panel">
+        <div class="panel-header">
+          <h3>50-Trial Data</h3>
+          <span class="badge" id="m1-count" style="margin:0; background:#f1f5f9; color:#475569;">50 rows</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="btn" onclick="m1AddRow()">+ Add Row</button>
+          <button class="btn" onclick="m1Randomize()">Randomize (1–10)</button>
+          <button class="btn" onclick="m1Reset()">Reset 50</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Trial</th><th>Outcome</th><th></th></tr></thead>
+            <tbody id="m1-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div class="toolbar">
+          <button class="btn active" id="btn-grid-all" onclick="setPlotFocus(null)">Grid View (All 5)</button>
+          <button class="btn" id="btn-bar" onclick="setPlotFocus('bar')">Individual Bar</button>
+          <button class="btn" id="btn-freq" onclick="setPlotFocus('freq')">Frequency Plot</button>
+          <button class="btn" id="btn-line" onclick="setPlotFocus('line')">Line / Run Chart</button>
+          <button class="btn" id="btn-poly" onclick="setPlotFocus('poly')">Frequency Polygon</button>
+          <button class="btn" id="btn-donut" onclick="setPlotFocus('donut')">Pie / Donut</button>
+        </div>
+        <div class="plots-grid">
+          <div class="plot-card" id="card-bar">
+            <div class="plot-head"><h4>Individual Bar Graph</h4><button class="btn" onclick="toggleFocus('bar')">Enlarge</button></div>
+            <div id="plot-bar"></div>
+          </div>
+          <div class="plot-card" id="card-freq">
+            <div class="plot-head"><h4>Frequency Plot</h4><button class="btn" onclick="toggleFocus('freq')">Enlarge</button></div>
+            <div id="plot-freq"></div>
+          </div>
+          <div class="plot-card" id="card-line">
+            <div class="plot-head"><h4>Line / Run Chart</h4><button class="btn" onclick="toggleFocus('line')">Enlarge</button></div>
+            <div id="plot-line"></div>
+          </div>
+          <div class="plot-card" id="card-poly">
+            <div class="plot-head"><h4>Frequency Polygon</h4><button class="btn" onclick="toggleFocus('poly')">Enlarge</button></div>
+            <div id="plot-poly"></div>
+          </div>
+          <div class="plot-card" id="card-donut">
+            <div class="plot-head"><h4>Pie / Donut Chart</h4><button class="btn" onclick="toggleFocus('donut')">Enlarge</button></div>
+            <div id="plot-donut"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 2: MEAN, MEDIAN, MODE -->
+  <section id="view-mmm" class="view">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>2. Mean, Median, Mode</h3>
+        <button class="btn" onclick="m2Randomize()">Randomize (1–10)</button>
+      </div>
+      <div class="inputs-grid" id="m2-inputs"></div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Mean</div><div class="stat-value stat-mean" id="m2-mean-val">—</div></div>
+        <div class="stat-card"><div class="stat-label">Median</div><div class="stat-value stat-median" id="m2-median-val">—</div></div>
+        <div class="stat-card"><div class="stat-label">Mode</div><div class="stat-value" id="m2-mode-val">—</div></div>
+        <div class="stat-card"><div class="stat-label">Mean − Median</div><div class="stat-value" id="m2-diff-val">—</div></div>
+      </div>
+      <div class="m2-body">
+        <div>
+          <div class="legend">
+            <span><span class="legend-dot" style="background:#3b82f6"></span>Values (X1–X10)</span>
+            <span><span class="legend-dot" style="background:#d97706"></span>Mean</span>
+            <span><span class="legend-dot" style="background:#059669"></span>Median</span>
+          </div>
+          <div id="m2-chart"></div>
+        </div>
+        <div class="calc-box">
+          <h4>Mean Calculation</h4>
+          <div class="formula-line" id="m2-direct-formula"></div>
+          <div id="m2-freq-calc"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 3: STANDARD DEVIATION -->
+  <section id="view-sd" class="view">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>3. Standard Deviation</h3>
+        <button class="btn btn-primary" onclick="m3RandomizeSameMean()">Randomize (Same Mean)</button>
+      </div>
+      <div class="m3-grid">
+        <div class="panel">
+          <div class="panel-header"><h3>Data 1</h3></div>
+          <div class="inputs-grid" id="m3-inputs-a"></div>
+          <div id="m3-freq-plot-a" class="m3-section-gap"></div>
+          <div class="m3-local-stats">
+            <div class="stat-card">
+              <div class="stat-label">Mean Data 1</div>
+              <div class="stat-value stat-mean" id="m3-mean-a">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">SD Data 1</div>
+              <div class="stat-value" id="m3-sd-a">—</div>
+            </div>
+          </div>
+          <div id="m3-dev-a" class="m3-section-gap"></div>
+          <div id="m3-formula-a" class="m3-section-gap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><h3>Data 2</h3></div>
+          <div class="inputs-grid" id="m3-inputs-b"></div>
+          <div id="m3-freq-plot-b" class="m3-section-gap"></div>
+          <div class="m3-local-stats">
+            <div class="stat-card">
+              <div class="stat-label">Mean Data 2</div>
+              <div class="stat-value stat-mean" id="m3-mean-b">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">SD Data 2</div>
+              <div class="stat-value" id="m3-sd-b">—</div>
+            </div>
+          </div>
+          <div id="m3-dev-b" class="m3-section-gap"></div>
+          <div id="m3-formula-b" class="m3-section-gap"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 4: SAMPLING DISTRIBUTION -->
+  <section id="view-sampling" class="view">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>4. Sampling Distribution</h3>
+        <button class="btn" onclick="m4Reset()">Reset</button>
+      </div>
+      <div class="m4-controls">
+        <label class="m4-field">
+          <span>Distribution</span>
+          <select id="m4-dist" onchange="m4OnDistChange()">
+            <option value="source" selected>50-Trial Experiment (Source)</option>
+            <option value="uniform">Uniform (Flat)</option>
+            <option value="right-skew">Right-Skewed</option>
+            <option value="left-skew">Left-Skewed</option>
+            <option value="bimodal">Bimodal (U-Shaped)</option>
+            <option value="normal">Normal (Bell-Shaped)</option>
+          </select>
+        </label>
+        <label class="m4-field">
+          <span>n</span>
+          <select id="m4-n" onchange="m4OnNChange()">
+            <option value="2">2</option>
+            <option value="5" selected>5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+          </select>
+        </label>
+        <label class="m4-field">
+          <span>Samples</span>
+          <input type="range" id="m4-slider" min="1" max="10" value="10" oninput="m4SyncSlider()" />
+          <span id="m4-slider-val">10</span>
+        </label>
+        <label class="m4-field">
+          <span>Custom</span>
+          <input type="number" id="m4-custom-k" min="1" max="50000" placeholder="" style="width:96px;" />
+        </label>
+        <button class="btn btn-primary" onclick="m4Draw()">Draw Samples</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">k</div><div class="stat-value" id="m4-k-val">0</div></div>
+        <div class="stat-card"><div class="stat-label">μ</div><div class="stat-value stat-mean" id="m4-pop-mean">—</div></div>
+        <div class="stat-card"><div class="stat-label">μₓ̄</div><div class="stat-value stat-mean" id="m4-samp-mean">—</div></div>
+        <div class="stat-card"><div class="stat-label">SE (σ/√n)</div><div class="stat-value stat-median" id="m4-se-val">—</div></div>
+      </div>
+
+      <div class="m4-plots">
+        <div class="panel">
+          <div class="panel-header"><h4 id="m4-pop-title">Population (1–10)</h4></div>
+          <div id="m4-pop-plot"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h4>Sampling Distribution (x̄)</h4></div>
+          <div id="m4-samp-plot"></div>
+        </div>
+      </div>
+
+      <div class="m4-calc-section">
+        <h3>Parameter Calculations &amp; Formulas</h3>
+        <div class="m4-calc-grid">
+          <div class="calc-box">
+            <h4>1. Population Parameters</h4>
+            <div style="overflow-x:auto;">
+              <table class="freq-table">
+                <thead><tr><th>x</th><th>f</th><th>x − μ</th><th>(x − μ)²</th><th>f(x − μ)²</th></tr></thead>
+                <tbody id="m4-pop-tbody"></tbody>
+              </table>
+            </div>
+            <div class="formula-line" id="m4-pop-mu-formula"></div>
+            <div class="formula-line" id="m4-pop-var-formula"></div>
+            <div class="formula-line" id="m4-pop-sd-formula"></div>
+          </div>
+          <div class="calc-box">
+            <h4>2. Sampling Distribution Parameters</h4>
+            <div class="formula-line" id="m4-se-formula"></div>
+            <div class="formula-line" id="m4-mubar-formula"></div>
+            <div class="compare-line" id="m4-compare-line"></div>
+          </div>
+        </div>
+
+        <details class="worked-details" open>
+          <summary>3. Worked Example (50-Trial Dataset: n = 5, k = 3)</summary>
+          <div class="worked-body">
+            <div class="formula-line">Sample 1 (Trials 1–5):   [7, 3, 9, 7, 5]   →  x̄₁ = (7 + 3 + 9 + 7 + 5) / 5 = 31 / 5 = 6.2</div>
+            <div class="formula-line">Sample 2 (Trials 6–10):  [2, 8, 7, 4, 6]   →  x̄₂ = (2 + 8 + 7 + 4 + 6) / 5 = 27 / 5 = 5.4</div>
+            <div class="formula-line">Sample 3 (Trials 11–15): [10, 7, 1, 6, 8]  →  x̄₃ = (10 + 7 + 1 + 6 + 8) / 5 = 32 / 5 = 6.4</div>
+            <div class="formula-line">μₓ̄ = (6.2 + 5.4 + 6.4) / 3 = 18.0 / 3 = 6.0  vs.  μ = 5.94  |  SE = σ / √5 ≈ 2.4528 / 2.2361 ≈ 1.10</div>
+          </div>
+        </details>
+
+        <div class="clt-box" role="note" aria-label="Central Limit Theorem">
+          <div class="clt-box-header">
+            <span class="clt-badge">Theorem</span>
+            <h3>Central Limit Theorem (CLT)</h3>
+          </div>
+          <p class="clt-statement">
+            Regardless of the shape of the original population distribution, as the sample size <strong>n</strong> increases
+            and repeated random samples are drawn, the sampling distribution of the sample mean (<strong>x̄</strong>) tends
+            toward a <strong>normal (bell-shaped) curve</strong>.
+          </p>
+          <div class="clt-formulas">
+            <div class="clt-formula-card">μₓ̄ = μ</div>
+            <div class="clt-formula-card">SE = σₓ̄ = σ / √n</div>
+            <div class="clt-formula-card">x̄ ≈ N(μ, σ / √n)</div>
+          </div>
+          <p class="clt-note">
+            Compare <strong>n = 2</strong> with <strong>n = 10</strong> or <strong>20</strong> as the sample count grows.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 5: BIRTHDAY PARADOX -->
+  <section id="view-birthday" class="view">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>5. Birthday Paradox</h3>
+      </div>
+
+      <div class="bp-controls">
+        <button class="btn btn-primary" onclick="bpAdd(1)">Pick Random Birthday</button>
+        <button class="btn" onclick="bpAdd(10)">Pick +10</button>
+        <button class="btn" onclick="bpReset()">Reset</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">People in Stack (n)</div>
+          <div class="stat-value" id="bp-n-val">0</div>
+        </div>
+        <div class="stat-card bp-match-card no-match" id="bp-match-card">
+          <div class="stat-label">Match Status</div>
+          <div class="stat-value" id="bp-match-title">No Match Yet</div>
+          <div class="bp-match-detail" id="bp-match-detail">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Exact Match Probability P(match)</div>
+          <div class="stat-value stat-danger" id="bp-prob-match">0.00%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">P(no match)</div>
+          <div class="stat-value stat-median" id="bp-prob-nomatch">100.00%</div>
+        </div>
+      </div>
+
+      <div class="bp-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h4>Birthday Stack (365-Day Year)</h4>
+            <span class="badge" id="bp-stack-count" style="margin:0; background:#f1f5f9; color:#475569;">0 picked</span>
+          </div>
+          <div class="bp-stack" id="bp-stack"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <h4>Probability Curve: P(match) vs. n (1 to 70)</h4>
+          </div>
+          <div id="bp-curve-plot"></div>
+        </div>
+      </div>
+
+      <div class="bp-formula-box">
+        <h4>Exact Probability Formula</h4>
+        <div class="formula-line">P(match) = 1 − 365! / (365ⁿ · (365 − n)!) = 1 − ∏(i = 0 to n − 1) (365 − i) / 365</div>
+        <div class="formula-line" id="bp-eval-formula"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 6: HYPOTHESIS TESTING (CONCEPTUAL) -->
+  <section id="view-ht-concept" class="view">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>6. Hypothesis Testing (Conceptual)</h3>
+      </div>
+
+      <div class="ht-split">
+        <div class="ht-controls">
+          <div class="ht-row">
+            <label class="ht-group">
+              <span>H₀ Benchmark:</span>
+              <input type="number" id="c6-h0" step="0.1" value="0.0" oninput="c6Render()" />
+            </label>
+          </div>
+
+          <div class="ht-row">
+            <div class="ht-group">
+              <span>H₁:</span>
+              <button class="btn active" id="c6-tail-two" onclick="c6SetTail('two')">Two-Tailed (≠)</button>
+              <button class="btn" id="c6-tail-right" onclick="c6SetTail('right')">Right (&gt;)</button>
+              <button class="btn" id="c6-tail-left" onclick="c6SetTail('left')">Left (&lt;)</button>
+            </div>
+          </div>
+
+          <div class="ht-row">
+            <div class="ht-group" style="width:100%;">
+              <span>α:</span>
+              <button class="btn" id="c6-alpha-01" onclick="c6SetAlpha(0.01)">0.01</button>
+              <button class="btn active" id="c6-alpha-05" onclick="c6SetAlpha(0.05)">0.05</button>
+              <button class="btn" id="c6-alpha-10" onclick="c6SetAlpha(0.10)">0.10</button>
+              <span id="c6-alpha-val" style="font-family:ui-monospace,monospace; color:#dc2626; margin-left:auto;">0.05</span>
+              <input type="range" id="c6-alpha-slider" min="0.01" max="0.20" step="0.01" value="0.05" oninput="c6SetAlpha(parseFloat(this.value))" style="width:100%; accent-color:#dc2626;" />
+            </div>
+          </div>
+
+          <div class="ht-sliders">
+            <div class="ht-slider-box">
+              <div class="ht-slider-head"><span>test_statistic</span><span id="c6-ts-val">1.25</span></div>
+              <input type="range" id="c6-ts" min="-4.0" max="4.0" step="0.05" value="1.25" oninput="c6Render()" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="ht-stage">
+            <div class="legend" style="margin-bottom:4px;">
+              <span><span class="legend-dot" style="background:rgba(37,99,235,0.22); border:1px solid #2563eb;"></span>Non-Rejection (1 − α)</span>
+              <span><span class="legend-dot" style="background:rgba(220,38,38,0.28); border:1px solid #dc2626;"></span>Rejection (α)</span>
+              <span><span class="legend-dot" style="background:#dc2626;"></span>Critical Value</span>
+              <span><span class="legend-dot" style="background:#059669;"></span>test_statistic</span>
+            </div>
+            <div id="c6-bell-plot"></div>
+          </div>
+
+          <div class="ht-readout">
+            <div class="ht-card">
+              <div class="ht-card-label">Hypotheses</div>
+              <div class="ht-card-val" id="c6-hyp-text">H₀ = 0 | H₁ ≠ 0</div>
+              <div class="ht-card-sub" id="c6-tail-desc">Two-tailed test</div>
+            </div>
+            <div class="ht-card">
+              <div class="ht-card-label">test_statistic</div>
+              <div class="ht-card-val" id="c6-ts-text">test_statistic = +1.25</div>
+              <div class="ht-card-sub" id="c6-crit-text">Critical Value = ±1.96</div>
+            </div>
+            <div class="ht-card ht-decision fail" id="c6-decision-card">
+              <div class="ht-card-label">Decision</div>
+              <div class="ht-card-val" id="c6-decision-title">Fail to Reject H₀</div>
+              <div class="ht-card-sub" id="c6-decision-sub"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 7: Z-TEST (ONE-SAMPLE) -->
+  <section id="view-ztest" class="view">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>7. Z-Test</h3>
+        <button class="btn btn-primary" onclick="htUse50TrialData()">Use 50-Trial Data</button>
+      </div>
+
+      <div class="ht-split">
+        <div class="ht-controls">
+          <div class="ht-row">
+            <label class="ht-group">
+              <span>H₀: μ₀ =</span>
+              <input type="number" id="ht-mu0" step="0.1" value="5.5" oninput="htRender()" />
+            </label>
+          </div>
+
+          <div class="ht-row">
+            <div class="ht-group">
+              <span>H₁:</span>
+              <button class="btn active" id="ht-tail-two" onclick="htSetTail('two')">Two-Tailed (≠)</button>
+              <button class="btn" id="ht-tail-right" onclick="htSetTail('right')">Right (&gt;)</button>
+              <button class="btn" id="ht-tail-left" onclick="htSetTail('left')">Left (&lt;)</button>
+            </div>
+          </div>
+
+          <div class="ht-row">
+            <div class="ht-group" style="width:100%;">
+              <span>α:</span>
+              <button class="btn" id="ht-alpha-01" onclick="htSetAlpha(0.01)">0.01</button>
+              <button class="btn active" id="ht-alpha-05" onclick="htSetAlpha(0.05)">0.05</button>
+              <button class="btn" id="ht-alpha-10" onclick="htSetAlpha(0.10)">0.10</button>
+              <span id="ht-alpha-val" style="font-family:ui-monospace,monospace; color:#dc2626; margin-left:auto;">0.05</span>
+              <input type="range" id="ht-alpha-slider" min="0.01" max="0.20" step="0.01" value="0.05" oninput="htSetAlpha(parseFloat(this.value))" style="width:100%; accent-color:#dc2626;" />
+            </div>
+          </div>
+
+          <div class="ht-sliders">
+            <div class="ht-slider-box">
+              <div class="ht-slider-head"><span>Sample Mean (x̄)</span><span id="ht-xbar-val">5.94</span></div>
+              <input type="range" id="ht-xbar" min="1.0" max="10.0" step="0.02" value="5.94" oninput="htRender()" />
+            </div>
+            <div class="ht-slider-box">
+              <div class="ht-slider-head"><span>Sample Size (n)</span><span id="ht-n-val">50</span></div>
+              <input type="range" id="ht-n" min="5" max="200" step="1" value="50" oninput="htRender()" />
+            </div>
+            <div class="ht-slider-box">
+              <div class="ht-slider-head"><span>Std. Dev. (σ)</span><span id="ht-s-val">2.45</span></div>
+              <input type="range" id="ht-s" min="0.5" max="5.0" step="0.01" value="2.45" oninput="htRender()" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="ht-stage">
+            <div class="legend" style="margin-bottom:4px;">
+              <span><span class="legend-dot" style="background:rgba(37,99,235,0.22); border:1px solid #2563eb;"></span>Acceptance (1 − α)</span>
+              <span><span class="legend-dot" style="background:rgba(220,38,38,0.28); border:1px solid #dc2626;"></span>Rejection (α)</span>
+              <span><span class="legend-dot" style="background:#dc2626;"></span>z_crit</span>
+              <span><span class="legend-dot" style="background:#059669;"></span>z</span>
+            </div>
+            <div id="ht-bell-plot"></div>
+            <div class="ht-ci-wrap">
+              <div class="legend" style="margin-bottom:2px;">
+                <span><strong id="ht-ci-title">95% Confidence Interval for μ</strong></span>
+                <span><span class="legend-dot" style="background:#d97706;"></span>H₀ (μ₀)</span>
+              </div>
+              <div id="ht-ci-plot"></div>
+            </div>
+          </div>
+
+          <div class="ht-readout">
+            <div class="ht-card">
+              <div class="ht-card-label">Hypotheses</div>
+              <div class="ht-card-val" id="ht-hyp-text">H₀: μ = 5.5 | H₁: μ ≠ 5.5</div>
+              <div class="ht-card-sub" id="ht-tail-desc">Two-tailed test</div>
+            </div>
+            <div class="ht-card">
+              <div class="ht-card-label">Z-Statistic</div>
+              <div class="ht-card-val" id="ht-z-text">z = +1.27</div>
+              <div class="ht-card-sub" id="ht-z-formula"></div>
+            </div>
+            <div class="ht-card">
+              <div class="ht-card-label">Critical Value &amp; p-value</div>
+              <div class="ht-card-val" id="ht-crit-text">z_crit = ±1.96</div>
+              <div class="ht-card-sub" id="ht-pval-text">p ≈ 0.204</div>
+            </div>
+            <div class="ht-card ht-decision fail" id="ht-decision-card">
+              <div class="ht-card-label">Decision</div>
+              <div class="ht-card-val" id="ht-decision-title">Fail to Reject H₀</div>
+              <div class="ht-card-sub" id="ht-decision-sub"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 8: TWO-SAMPLE Z-TEST -->
+  <section id="view-ztest2" class="view">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>8. Two-Sample Z-Test</h3>
+      </div>
+
+      <div class="ht-split">
+        <div class="ht-controls">
+          <div class="ht-row">
+            <label class="ht-group">
+              <span>H₀: μ₁ − μ₂ = Δ₀:</span>
+              <input type="number" id="z2-d0" step="0.1" value="0.0" oninput="z2Render()" />
+            </label>
+          </div>
+
+          <div class="ht-row">
+            <div class="ht-group">
+              <span>H₁:</span>
+              <button class="btn active" id="z2-tail-two" onclick="z2SetTail('two')">Two-Tailed (≠)</button>
+              <button class="btn" id="z2-tail-right" onclick="z2SetTail('right')">Right (&gt;)</button>
+              <button class="btn" id="z2-tail-left" onclick="z2SetTail('left')">Left (&lt;)</button>
+            </div>
+          </div>
+
+          <div class="ht-row">
+            <div class="ht-group" style="width:100%;">
+              <span>α:</span>
+              <button class="btn" id="z2-alpha-01" onclick="z2SetAlpha(0.01)">0.01</button>
+              <button class="btn active" id="z2-alpha-05" onclick="z2SetAlpha(0.05)">0.05</button>
+              <button class="btn" id="z2-alpha-10" onclick="z2SetAlpha(0.10)">0.10</button>
+              <span id="z2-alpha-val" style="font-family:ui-monospace,monospace; color:#dc2626; margin-left:auto;">0.05</span>
+              <input type="range" id="z2-alpha-slider" min="0.01" max="0.20" step="0.01" value="0.05" oninput="z2SetAlpha(parseFloat(this.value))" style="width:100%; accent-color:#dc2626;" />
+            </div>
+          </div>
+
+          <div class="ht-group-box">
+            <div class="ht-group-title">Group 1</div>
+            <div class="ht-slider-box">
+              <div class="ht-slider-head"><span>x̄₁</span><span id="z2-x1-val">6.20</span></div>
+              <input type="range" id="z2-x1" min="1.0" max="10.0" step="0.05" value="6.2" oninput="z2Render()" />
+            </div>
+            <div class="ht-slider-box">
+              <div class="ht-slider-head"><span>σ₁</span><span id="z2-s1-val">2.40</span></div>
+              <input type="range" id="z2-s1" min="0.5" max="5.0" step="0.05" value="2.4" oninput="z2Render()" />
+            </div>
+            <div class="ht-slider-box">
+              <div class="ht-slider-head"><span>n₁</span><span id="z2-n1-val">50</span></div>
+              <input type="range" id="z2-n1" min="5" max="200" step="1" value="50" oninput="z2Render()" />
+            </div>
+          </div>
+
+          <div class="ht-group-box">
+            <div class="ht-group-title">Group 2</div>
+            <div class="ht-slider-box">
+              <div class="ht-slider-head"><span>x̄₂</span><span id="z2-x2-val">5.40</span></div>
+              <input type="range" id="z2-x2" min="1.0" max="10.0" step="0.05" value="5.4" oninput="z2Render()" />
+            </div>
+            <div class="ht-slider-box">
+              <div class="ht-slider-head"><span>σ₂</span><span id="z2-s2-val">2.20</span></div>
+              <input type="range" id="z2-s2" min="0.5" max="5.0" step="0.05" value="2.2" oninput="z2Render()" />
+            </div>
+            <div class="ht-slider-box">
+              <div class="ht-slider-head"><span>n₂</span><span id="z2-n2-val">50</span></div>
+              <input type="range" id="z2-n2" min="5" max="200" step="1" value="50" oninput="z2Render()" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="ht-stage">
+            <div class="legend" style="margin-bottom:4px;">
+              <span><span class="legend-dot" style="background:rgba(37,99,235,0.22); border:1px solid #2563eb;"></span>Acceptance (1 − α)</span>
+              <span><span class="legend-dot" style="background:rgba(220,38,38,0.28); border:1px solid #dc2626;"></span>Rejection (α)</span>
+              <span><span class="legend-dot" style="background:#dc2626;"></span>z_crit</span>
+              <span><span class="legend-dot" style="background:#059669;"></span>z</span>
+            </div>
+            <div id="z2-bell-plot"></div>
+            <div class="ht-ci-wrap">
+              <div class="legend" style="margin-bottom:2px;">
+                <span><strong id="z2-ci-title">95% Confidence Interval for μ₁ − μ₂</strong></span>
+                <span><span class="legend-dot" style="background:#d97706;"></span>H₀ (Δ₀)</span>
+              </div>
+              <div id="z2-ci-plot"></div>
+            </div>
+          </div>
+
+          <div class="ht-readout">
+            <div class="ht-card">
+              <div class="ht-card-label">Hypotheses</div>
+              <div class="ht-card-val" id="z2-hyp-text">H₀: μ₁−μ₂ = 0 | H₁: μ₁−μ₂ ≠ 0</div>
+              <div class="ht-card-sub" id="z2-tail-desc">Two-tailed test</div>
+            </div>
+            <div class="ht-card">
+              <div class="ht-card-label">Difference &amp; SE</div>
+              <div class="ht-card-val" id="z2-diff-text">d = +0.80 | SE = 0.460</div>
+              <div class="ht-card-sub" id="z2-se-formula"></div>
+            </div>
+            <div class="ht-card">
+              <div class="ht-card-label">Z-Statistic</div>
+              <div class="ht-card-val" id="z2-z-text">z = +1.74</div>
+              <div class="ht-card-sub" id="z2-z-formula"></div>
+            </div>
+            <div class="ht-card">
+              <div class="ht-card-label">Critical Value &amp; p-value</div>
+              <div class="ht-card-val" id="z2-crit-text">z_crit = ±1.96</div>
+              <div class="ht-card-sub" id="z2-pval-text">p ≈ 0.082</div>
+            </div>
+            <div class="ht-card">
+              <div class="ht-card-label">Confidence Limits</div>
+              <div class="ht-card-val" id="z2-ci-limits">[-0.10, 1.70]</div>
+              <div class="ht-card-sub" id="z2-ci-sub">95% CI for μ₁ − μ₂</div>
+            </div>
+            <div class="ht-card ht-decision fail" id="z2-decision-card">
+              <div class="ht-card-label">Decision</div>
+              <div class="ht-card-val" id="z2-decision-title">Fail to Reject H₀</div>
+              <div class="ht-card-sub" id="z2-decision-sub"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="app-footer" id="app-footer">
+    Designed by <a href="https://ritmaths.github.io/my-website-srikantha/" target="_blank" rel="noopener noreferrer">Dr. Srikantha N</a>, Department of Mathematics, RIT, Bengaluru
+  </footer>
+
+  <div id="tooltip"></div>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    const INITIAL_50 = [
+      7, 3, 9, 7, 5, 2, 8, 7, 4, 6,
+      10, 7, 1, 6, 8, 7, 3, 5, 9, 7,
+      4, 2, 8, 7, 6, 10, 5, 7, 1, 4,
+      8, 7, 3, 6, 9, 7, 2, 5, 10, 7,
+      4, 8, 6, 7, 3, 9, 1, 5, 7, 8
+    ];
+
+    const PALETTE = [
+      "#2563eb", "#0ea5e9", "#14b8a6", "#10b981", "#84cc16",
+      "#eab308", "#f97316", "#ef4444", "#ec4899", "#8b5cf6"
+    ];
+
+    const POP_PRESETS = {
+      uniform:      [5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
+      "right-skew": [14, 10, 8, 6, 4, 3, 2, 1, 1, 1],
+      "left-skew":  [1, 1, 1, 2, 3, 4, 6, 8, 10, 14],
+      bimodal:      [12, 9, 3, 1, 0, 0, 1, 3, 9, 12],
+      normal:       [1, 2, 4, 7, 11, 11, 7, 4, 2, 1]
+    };
+
+    const DIST_LABELS = {
+      source: "Population: 50-Trial Experiment (1–10)",
+      uniform: "Population: Uniform / Flat (1–10)",
+      "right-skew": "Population: Right-Skewed (1–10)",
+      "left-skew": "Population: Left-Skewed (1–10)",
+      bimodal: "Population: Bimodal / U-Shaped (1–10)",
+      normal: "Population: Normal / Bell-Shaped (1–10)"
+    };
+
+    const MONTH_DAYS = [
+      ["Jan", 31], ["Feb", 28], ["Mar", 31], ["Apr", 30],
+      ["May", 31], ["Jun", 30], ["Jul", 31], ["Aug", 31],
+      ["Sep", 30], ["Oct", 31], ["Nov", 30], ["Dec", 31]
+    ];
+
+    let m1Data = [...INITIAL_50];
+    let focusedPlot = null;
+    let m2Data = Array.from({ length: 10 }, () => Math.floor(Math.random() * 10) + 1);
+    let m3DataA = [1, 1, 2, 3, 5, 6, 8, 9, 10, 10];
+    let m3DataB = [4, 5, 5, 5, 5, 6, 6, 6, 6, 7];
+    let sampleMeans = [];
+    let bpBirthdays = [];
+    let c6Tail = "two";
+    let c6Alpha = 0.05;
+    let htTail = "two";
+    let htAlpha = 0.05;
+    let z2Tail = "two";
+    let z2Alpha = 0.05;
+
+    function el(tag, attrs = {}) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      return node;
+    }
+
+    const tooltip = document.getElementById("tooltip");
+    function attachTip(node, text) {
+      node.style.cursor = "pointer";
+      node.addEventListener("mousemove", (e) => {
+        tooltip.textContent = text;
+        tooltip.style.display = "block";
+        tooltip.style.left = (e.clientX + 12) + "px";
+        tooltip.style.top = (e.clientY - 28) + "px";
+      });
+      node.addEventListener("mouseleave", () => { tooltip.style.display = "none"; });
+    }
+
+    function fmt(n, d = 2) {
+      if (!Number.isFinite(n)) return "—";
+      return Number.isInteger(n) ? String(n) : n.toFixed(d).replace(/\.?0+$/, "");
+    }
+
+    function showView(view) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + view).classList.add("active");
+      document.getElementById("nav-" + view).classList.add("active");
+      const footer = document.getElementById("app-footer");
+      if (footer) footer.style.display = (view === "home") ? "none" : "block";
+      if (view === "plots") renderM1All();
+      if (view === "mmm") m2Plot();
+      if (view === "sd") m3Update();
+      if (view === "sampling") m4Render();
+      if (view === "birthday") bpRender();
+      if (view === "ht-concept") c6Render();
+      if (view === "ztest") htRender();
+      if (view === "ztest2") z2Render();
+    }
+
+    /* ================= MODULE 1 ================= */
+    function renderM1Table() {
+      const tbody = document.getElementById("m1-tbody");
+      tbody.innerHTML = "";
+      m1Data.forEach((val, i) => {
+        const tr = document.createElement("tr");
+        const tdIdx = document.createElement("td"); tdIdx.textContent = i + 1;
+        const tdVal = document.createElement("td");
+        const inp = document.createElement("input");
+        inp.type = "number"; inp.step = "1"; inp.min = "1"; inp.max = "10"; inp.value = val;
+        inp.addEventListener("input", () => {
+          const n = parseInt(inp.value, 10);
+          if (!isNaN(n) && n >= 1 && n <= 10) {
+            m1Data[i] = n;
+            renderM1Plots();
+            if (document.getElementById("m4-dist").value === "source") m4Render();
+          }
+        });
+        tdVal.appendChild(inp);
+        const tdDel = document.createElement("td");
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn btn-danger"; delBtn.textContent = "×";
+        delBtn.onclick = () => {
+          if (m1Data.length > 1) {
+            m1Data.splice(i, 1);
+            renderM1All();
+            if (document.getElementById("m4-dist").value === "source") m4Render();
+          }
+        };
+        tdDel.appendChild(delBtn);
+        tr.append(tdIdx, tdVal, tdDel);
+        tbody.appendChild(tr);
+      });
+      document.getElementById("m1-count").textContent = `${m1Data.length} rows`;
+    }
+
+    function m1AddRow() { m1Data.push(Math.floor(Math.random() * 10) + 1); renderM1All(); if (document.getElementById("m4-dist").value === "source") m4Render(); }
+    function m1Randomize() { m1Data = m1Data.map(() => Math.floor(Math.random() * 10) + 1); renderM1All(); if (document.getElementById("m4-dist").value === "source") m4Render(); }
+    function m1Reset() { m1Data = [...INITIAL_50]; renderM1All(); if (document.getElementById("m4-dist").value === "source") m4Render(); }
+
+    function setPlotFocus(key) {
+      focusedPlot = key;
+      const keys = ["bar", "freq", "line", "poly", "donut"];
+      document.getElementById("btn-grid-all").classList.toggle("active", !key);
+      keys.forEach(k => {
+        document.getElementById("btn-" + k).classList.toggle("active", key === k);
+        const card = document.getElementById("card-" + k);
+        card.classList.toggle("hidden", !!key && key !== k);
+        card.classList.toggle("focused", key === k);
+        card.querySelector("button").textContent = key === k ? "Back to Grid" : "Enlarge";
+      });
+    }
+    function toggleFocus(key) { setPlotFocus(focusedPlot === key ? null : key); }
+
+    function getCounts() {
+      const counts = Array(10).fill(0);
+      m1Data.forEach(v => { if (v >= 1 && v <= 10) counts[v - 1]++; });
+      return counts;
+    }
+
+    function renderBarPlot() {
+      const host = document.getElementById("plot-bar"); host.innerHTML = "";
+      const W = 520, H = 220, pad = { l: 34, r: 12, t: 14, b: 28 };
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+      for (let y = 0; y <= 10; y += 2) {
+        const py = pad.t + ph - (y / 10) * ph;
+        svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: py, y2: py, stroke: "#e2e8f0" }));
+        const t = el("text", { x: pad.l - 6, y: py + 4, "text-anchor": "end", "font-size": 10, fill: "#64748b" });
+        t.textContent = y; svg.appendChild(t);
+      }
+      const bw = pw / Math.max(m1Data.length, 1);
+      m1Data.forEach((v, i) => {
+        const h = (v / 10) * ph;
+        const rect = el("rect", { x: pad.l + i * bw + 1, y: pad.t + ph - h, width: Math.max(bw - 2, 1.5), height: h, fill: PALETTE[(v - 1) % 10], rx: 1 });
+        attachTip(rect, `Trial ${i + 1}: ${v}`); svg.appendChild(rect);
+      });
+      host.appendChild(svg);
+    }
+
+    function renderFreqPlot() {
+      const host = document.getElementById("plot-freq"); host.innerHTML = "";
+      const counts = getCounts(), maxC = Math.max(...counts, 1);
+      const W = 520, H = 220, pad = { l: 34, r: 12, t: 18, b: 28 };
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+      for (let i = 0; i <= 4; i++) {
+        const yv = Math.round((maxC / 4) * i), py = pad.t + ph - (yv / maxC) * ph;
+        svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: py, y2: py, stroke: "#e2e8f0" }));
+        const t = el("text", { x: pad.l - 6, y: py + 4, "text-anchor": "end", "font-size": 10, fill: "#64748b" });
+        t.textContent = yv; svg.appendChild(t);
+      }
+      const bw = pw / 10;
+      counts.forEach((c, i) => {
+        const h = (c / maxC) * ph, x = pad.l + i * bw + bw * 0.15;
+        const rect = el("rect", { x, y: pad.t + ph - h, width: bw * 0.7, height: h, fill: PALETTE[i], rx: 3 });
+        attachTip(rect, `Outcome ${i + 1}: ${c}`); svg.appendChild(rect);
+        const lbl = el("text", { x: x + bw * 0.35, y: H - 10, "text-anchor": "middle", "font-size": 11, fill: "#334155" });
+        lbl.textContent = i + 1; svg.appendChild(lbl);
+      });
+      host.appendChild(svg);
+    }
+
+    function renderLinePlot() {
+      const host = document.getElementById("plot-line"); host.innerHTML = "";
+      const W = 520, H = 220, pad = { l: 34, r: 12, t: 14, b: 28 };
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+      for (let y = 0; y <= 10; y += 2) {
+        const py = pad.t + ph - (y / 10) * ph;
+        svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: py, y2: py, stroke: "#e2e8f0" }));
+        const t = el("text", { x: pad.l - 6, y: py + 4, "text-anchor": "end", "font-size": 10, fill: "#64748b" });
+        t.textContent = y; svg.appendChild(t);
+      }
+      const step = m1Data.length > 1 ? pw / (m1Data.length - 1) : 0;
+      const pts = m1Data.map((v, i) => `${pad.l + i * step},${pad.t + ph - (v / 10) * ph}`).join(" ");
+      svg.appendChild(el("polyline", { points: pts, fill: "none", stroke: "#2563eb", "stroke-width": 2 }));
+      m1Data.forEach((v, i) => {
+        const c = el("circle", { cx: pad.l + i * step, cy: pad.t + ph - (v / 10) * ph, r: 3, fill: "#2563eb" });
+        attachTip(c, `Trial ${i + 1}: ${v}`); svg.appendChild(c);
+      });
+      host.appendChild(svg);
+    }
+
+    function renderPolyPlot() {
+      const host = document.getElementById("plot-poly"); host.innerHTML = "";
+      const counts = getCounts(), maxC = Math.max(...counts, 1);
+      const W = 520, H = 220, pad = { l: 34, r: 16, t: 18, b: 28 };
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+      for (let i = 0; i <= 4; i++) {
+        const yv = Math.round((maxC / 4) * i), py = pad.t + ph - (yv / maxC) * ph;
+        svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: py, y2: py, stroke: "#e2e8f0" }));
+        const t = el("text", { x: pad.l - 6, y: py + 4, "text-anchor": "end", "font-size": 10, fill: "#64748b" });
+        t.textContent = yv; svg.appendChild(t);
+      }
+      const step = pw / 9;
+      const pts = counts.map((c, i) => `${pad.l + i * step},${pad.t + ph - (c / maxC) * ph}`);
+      svg.appendChild(el("polygon", { points: `${pad.l},${pad.t + ph} ${pts.join(" ")} ${pad.l + 9 * step},${pad.t + ph}`, fill: "rgba(37, 99, 235, 0.14)" }));
+      svg.appendChild(el("polyline", { points: pts.join(" "), fill: "none", stroke: "#2563eb", "stroke-width": 2.5 }));
+      counts.forEach((c, i) => {
+        const cx = pad.l + i * step, cy = pad.t + ph - (c / maxC) * ph;
+        const dot = el("circle", { cx, cy, r: 4, fill: "#2563eb", stroke: "#fff", "stroke-width": 1.5 });
+        attachTip(dot, `Outcome ${i + 1}: ${c}`); svg.appendChild(dot);
+        const lbl = el("text", { x: cx, y: H - 10, "text-anchor": "middle", "font-size": 11, fill: "#334155" });
+        lbl.textContent = i + 1; svg.appendChild(lbl);
+      });
+      host.appendChild(svg);
+    }
+
+    function renderDonutPlot() {
+      const host = document.getElementById("plot-donut"); host.innerHTML = "";
+      const counts = getCounts(), total = counts.reduce((a, b) => a + b, 0) || 1;
+      const W = 520, H = 220, cx = 140, cy = 110, r = 74;
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+      let angle = -Math.PI / 2;
+      counts.forEach((c, i) => {
+        if (!c) return;
+        const slice = (c / total) * Math.PI * 2;
+        const x1 = cx + r * Math.cos(angle), y1 = cy + r * Math.sin(angle);
+        angle += slice;
+        const x2 = cx + r * Math.cos(angle), y2 = cy + r * Math.sin(angle);
+        const path = el("path", { d: `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${slice > Math.PI ? 1 : 0} 1 ${x2} ${y2} Z`, fill: PALETTE[i], stroke: "#fff", "stroke-width": 1.5 });
+        attachTip(path, `Outcome ${i + 1}: ${c}`); svg.appendChild(path);
+      });
+      svg.appendChild(el("circle", { cx, cy, r: 38, fill: "#fff" }));
+      counts.forEach((c, i) => {
+        const col = i < 5 ? 0 : 1, row = i % 5, lx = 260 + col * 115, ly = 45 + row * 30;
+        svg.appendChild(el("rect", { x: lx, y: ly, width: 12, height: 12, rx: 3, fill: PALETTE[i] }));
+        const t = el("text", { x: lx + 18, y: ly + 10, "font-size": 12, fill: "#334155" });
+        t.textContent = `${i + 1}: ${c}`; svg.appendChild(t);
+      });
+      host.appendChild(svg);
+    }
+
+    function renderM1Plots() { renderBarPlot(); renderFreqPlot(); renderLinePlot(); renderPolyPlot(); renderDonutPlot(); }
+    function renderM1All() { renderM1Table(); renderM1Plots(); }
+
+    /* ================= MODULE 2 ================= */
+    function renderM2Inputs() {
+      const box = document.getElementById("m2-inputs"); box.innerHTML = "";
+      m2Data.forEach((val, i) => {
+        const wrap = document.createElement("div"); wrap.className = "input-box";
+        const lbl = document.createElement("label"); lbl.textContent = `X${i + 1}`;
+        const inp = document.createElement("input"); inp.type = "number"; inp.step = "any"; inp.value = val; inp.id = `m2-x-${i}`;
+        inp.addEventListener("input", m2Plot);
+        wrap.append(lbl, inp); box.appendChild(wrap);
+      });
+    }
+
+    function readM2Inputs() {
+      const vals = [];
+      for (let i = 0; i < 10; i++) {
+        const raw = document.getElementById(`m2-x-${i}`).value.trim(), num = Number(raw);
+        vals.push(raw === "" || !Number.isFinite(num) ? 0 : num);
+      }
+      m2Data = vals; return vals;
+    }
+
+    function m2Randomize() { m2Data = Array.from({ length: 10 }, () => Math.floor(Math.random() * 10) + 1); renderM2Inputs(); m2Plot(); }
+
+    function m2Plot() {
+      const vals = readM2Inputs(), sum = vals.reduce((a, b) => a + b, 0), mean = sum / vals.length;
+      const sorted = [...vals].sort((a, b) => a - b), median = (sorted[4] + sorted[5]) / 2;
+      const freq = new Map(); vals.forEach(v => freq.set(v, (freq.get(v) || 0) + 1));
+      const maxF = Math.max(...freq.values());
+      const modes = [...freq.entries()].filter(([, f]) => f === maxF).map(([v]) => fmt(v));
+      document.getElementById("m2-mean-val").textContent = fmt(mean);
+      document.getElementById("m2-median-val").textContent = fmt(median);
+      document.getElementById("m2-mode-val").textContent = maxF === 1 ? "No mode" : modes.join(", ");
+      document.getElementById("m2-diff-val").textContent = fmt(mean - median);
+
+      const host = document.getElementById("m2-chart"); host.innerHTML = "";
+      const W = 680, H = 290, pad = { l: 48, r: 20, t: 20, b: 36 };
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+      const minV = Math.min(0, ...vals, mean, median), maxV = Math.max(10, ...vals, mean, median), span = maxV - minV || 1;
+      const yPos = v => pad.t + ph - ((v - minV) / span) * ph, yZero = yPos(0);
+      for (let i = 0; i <= 5; i++) {
+        const yv = minV + (span / 5) * i, py = yPos(yv);
+        svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: py, y2: py, stroke: "#e2e8f0" }));
+        const t = el("text", { x: pad.l - 8, y: py + 4, "text-anchor": "end", "font-size": 11, fill: "#64748b" });
+        t.textContent = fmt(yv); svg.appendChild(t);
+      }
+      svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yZero, y2: yZero, stroke: "#475569", "stroke-width": 1.2 }));
+      const slotW = pw / 11;
+      vals.forEach((v, i) => {
+        const bx = pad.l + i * slotW + slotW * 0.16, bw = slotW * 0.68;
+        const rect = el("rect", { x: bx, y: Math.min(yPos(v), yZero), width: bw, height: Math.max(Math.abs(yZero - yPos(v)), 1.5), fill: "#3b82f6", rx: 4 });
+        attachTip(rect, `X${i + 1}: ${fmt(v)}`); svg.appendChild(rect);
+        const xl = el("text", { x: bx + bw / 2, y: H - 14, "text-anchor": "middle", "font-size": 11, fill: "#334155" });
+        xl.textContent = `X${i + 1}`; svg.appendChild(xl);
+      });
+      const mx = pad.l + 10 * slotW + slotW * 0.16, mbw = slotW * 0.68;
+      const mRect = el("rect", { x: mx, y: Math.min(yPos(mean), yZero), width: mbw, height: Math.max(Math.abs(yZero - yPos(mean)), 1.5), fill: "#d97706", rx: 4 });
+      attachTip(mRect, `Mean: ${fmt(mean)}`); svg.appendChild(mRect);
+      const ml = el("text", { x: mx + mbw / 2, y: H - 14, "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: "#d97706" });
+      ml.textContent = "Mean"; svg.appendChild(ml);
+      svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yPos(mean), y2: yPos(mean), stroke: "#d97706", "stroke-width": 2, "stroke-dasharray": "6,4" }));
+      svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yPos(median), y2: yPos(median), stroke: "#059669", "stroke-width": 2, "stroke-dasharray": "6,4" }));
+      host.appendChild(svg);
+
+      document.getElementById("m2-direct-formula").textContent = `x̄ = (Σ x) / n = (${vals.map(fmt).join(" + ")}) / ${vals.length} = ${fmt(sum)} / ${vals.length} = ${fmt(mean)}`;
+      const entries = [...freq.entries()].sort((a, b) => a[0] - b[0]);
+      let totalF = 0, totalFX = 0;
+      const rows = entries.map(([x, f]) => { const fx = f * x; totalF += f; totalFX += fx; return `<tr><td>${fmt(x)}</td><td>${f}</td><td>${fmt(fx)}</td></tr>`; }).join("");
+      document.getElementById("m2-freq-calc").innerHTML = `<table class="freq-table"><thead><tr><th>x</th><th>f</th><th>f·x</th></tr></thead><tbody>${rows}<tr class="total-row"><td>Σ</td><td>${totalF}</td><td>${fmt(totalFX)}</td></tr></tbody></table><div class="formula-line">x̄ = (Σ f·x) / (Σ f) = ${fmt(totalFX)} / ${totalF} = ${fmt(totalFX / totalF)}</div>`;
+    }
+
+    /* ================= MODULE 3 ================= */
+    function matchSum(arr, targetSum, minVal, maxVal) {
+      let sum = arr.reduce((a, b) => a + b, 0), guard = 0;
+      while (sum !== targetSum && guard < 2000) {
+        const i = Math.floor(Math.random() * arr.length);
+        if (sum < targetSum && arr[i] < maxVal) { arr[i]++; sum++; }
+        else if (sum > targetSum && arr[i] > minVal) { arr[i]--; sum--; }
+        guard++;
+      }
+      return arr;
+    }
+
+    function m3RandomizeSameMean() {
+      const targetMean = Math.random() < 0.5 ? 5 : 6, targetSum = targetMean * 10;
+      m3DataA = matchSum([1, 1, 2, 3, 5, 6, 8, 9, 10, 10], targetSum, 1, 10);
+      const minN = Math.max(1, targetMean - 2), maxN = Math.min(10, targetMean + 2);
+      m3DataB = matchSum(Array.from({ length: 10 }, () => minN + Math.floor(Math.random() * (maxN - minN + 1))), targetSum, minN, maxN);
+      renderM3Inputs(); m3Update();
+    }
+
+    function renderM3Inputs() {
+      [["a", m3DataA], ["b", m3DataB]].forEach(([key, arr]) => {
+        const box = document.getElementById(`m3-inputs-${key}`); box.innerHTML = "";
+        arr.forEach((val, i) => {
+          const wrap = document.createElement("div"); wrap.className = "input-box";
+          const lbl = document.createElement("label"); lbl.textContent = `X${i + 1}`;
+          const inp = document.createElement("input"); inp.type = "number"; inp.step = "any"; inp.value = val; inp.id = `m3-${key}-${i}`;
+          inp.addEventListener("input", m3Update);
+          wrap.append(lbl, inp); box.appendChild(wrap);
+        });
+      });
+    }
+
+    function readM3Key(key) {
+      const vals = [];
+      for (let i = 0; i < 10; i++) {
+        const raw = document.getElementById(`m3-${key}-${i}`).value.trim(), num = Number(raw);
+        vals.push(raw === "" || !Number.isFinite(num) ? 0 : num);
+      }
+      return vals;
+    }
+
+    function renderM3FreqPlot(hostId, vals, mean, maxFreqShared) {
+      const host = document.getElementById(hostId); host.innerHTML = "";
+      const freq = new Map(); vals.forEach(v => freq.set(v, (freq.get(v) || 0) + 1));
+      const keys = [...freq.keys()].sort((a, b) => a - b);
+      const W = 480, H = 190, pad = { l: 36, r: 16, t: 16, b: 30 };
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+      for (let f = 0; f <= maxFreqShared; f++) {
+        const py = pad.t + ph - (f / maxFreqShared) * ph;
+        svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: py, y2: py, stroke: "#e2e8f0" }));
+        const t = el("text", { x: pad.l - 6, y: py + 4, "text-anchor": "end", "font-size": 10, fill: "#64748b" });
+        t.textContent = f; svg.appendChild(t);
+      }
+      const minX = Math.min(1, ...keys, mean), maxX = Math.max(10, ...keys, mean), spanX = maxX - minX || 1;
+      const xPos = v => pad.l + ((v - minX) / spanX) * pw;
+      keys.forEach((k, idx) => {
+        const f = freq.get(k), h = (f / maxFreqShared) * ph, bw = Math.max(pw / Math.max(keys.length * 1.6, 8), 12), cx = xPos(k);
+        const rect = el("rect", { x: cx - bw / 2, y: pad.t + ph - h, width: bw, height: h, fill: PALETTE[idx % PALETTE.length], rx: 3 });
+        attachTip(rect, `Value ${fmt(k)}: frequency ${f}`); svg.appendChild(rect);
+        const lbl = el("text", { x: cx, y: H - 10, "text-anchor": "middle", "font-size": 10, fill: "#334155" });
+        lbl.textContent = fmt(k); svg.appendChild(lbl);
+      });
+      const mx = xPos(mean);
+      svg.appendChild(el("line", { x1: mx, x2: mx, y1: pad.t, y2: pad.t + ph, stroke: "#d97706", "stroke-width": 2, "stroke-dasharray": "5,4" }));
+      host.appendChild(svg);
+    }
+
+    function renderM3Details(key, vals, mean) {
+      const devs = vals.map(x => x - mean), sqDevs = devs.map(d => d * d), sumSq = sqDevs.reduce((a, b) => a + b, 0);
+      const variance = sumSq / vals.length, sd = Math.sqrt(variance);
+      const rows = vals.map((x, i) => `<tr><td>X${i + 1}</td><td>${fmt(x)}</td><td>${fmt(mean)}</td><td>${fmt(devs[i])}</td><td>${fmt(sqDevs[i])}</td></tr>`).join("");
+      document.getElementById(`m3-dev-${key}`).innerHTML = `<table class="freq-table"><thead><tr><th>#</th><th>x</th><th>x̄</th><th>x − x̄</th><th>(x − x̄)²</th></tr></thead><tbody>${rows}<tr class="total-row"><td colspan="4">Σ(x − x̄)²</td><td>${fmt(sumSq)}</td></tr></tbody></table>`;
+      document.getElementById(`m3-formula-${key}`).innerHTML = `<div class="formula-line">σ² = Σ(x − x̄)² / n = ${fmt(sumSq)} / ${vals.length} = ${fmt(variance)}</div><div class="formula-line">σ = √σ² = √${fmt(variance)} = ${fmt(sd)}</div>`;
+      return { mean, sd };
+    }
+
+    function m3Update() {
+      m3DataA = readM3Key("a"); m3DataB = readM3Key("b");
+      const meanA = m3DataA.reduce((a, b) => a + b, 0) / m3DataA.length, meanB = m3DataB.reduce((a, b) => a + b, 0) / m3DataB.length;
+      const maxFreq = arr => { const m = new Map(); arr.forEach(v => m.set(v, (m.get(v) || 0) + 1)); return Math.max(...m.values(), 1); };
+      const shared = Math.max(maxFreq(m3DataA), maxFreq(m3DataB));
+      renderM3FreqPlot("m3-freq-plot-a", m3DataA, meanA, shared);
+      renderM3FreqPlot("m3-freq-plot-b", m3DataB, meanB, shared);
+      const resA = renderM3Details("a", m3DataA, meanA);
+      const resB = renderM3Details("b", m3DataB, meanB);
+      document.getElementById("m3-mean-a").textContent = fmt(resA.mean);
+      document.getElementById("m3-sd-a").textContent = fmt(resA.sd);
+      document.getElementById("m3-mean-b").textContent = fmt(resB.mean);
+      document.getElementById("m3-sd-b").textContent = fmt(resB.sd);
+    }
+
+    /* ================= MODULE 4 ================= */
+    function expandCounts(counts) {
+      const arr = [];
+      counts.forEach((c, idx) => { for (let i = 0; i < c; i++) arr.push(idx + 1); });
+      return arr;
+    }
+    function getM4Population() {
+      const dist = document.getElementById("m4-dist").value;
+      if (dist === "source") return m1Data.length ? m1Data : INITIAL_50;
+      return expandCounts(POP_PRESETS[dist] || POP_PRESETS.normal);
+    }
+    function m4SyncSlider() { document.getElementById("m4-slider-val").textContent = document.getElementById("m4-slider").value; }
+    function m4OnDistChange() { sampleMeans = []; m4Render(); }
+    function m4OnNChange() { sampleMeans = []; m4Render(); }
+    function m4Draw() {
+      const n = parseInt(document.getElementById("m4-n").value, 10) || 5;
+      const customRaw = document.getElementById("m4-custom-k").value.trim(), customNum = parseInt(customRaw, 10);
+      const k = customRaw !== "" && Number.isFinite(customNum) && customNum > 0 ? Math.min(customNum, 50000) : parseInt(document.getElementById("m4-slider").value, 10) || 1;
+      const pop = getM4Population();
+      for (let s = 0; s < k; s++) {
+        let sum = 0;
+        for (let i = 0; i < n; i++) sum += pop[Math.floor(Math.random() * pop.length)];
+        sampleMeans.push(sum / n);
+      }
+      m4Render();
+    }
+    function m4Reset() { sampleMeans = []; document.getElementById("m4-custom-k").value = ""; m4Render(); }
+
+    function m4Render() {
+      const distKey = document.getElementById("m4-dist").value;
+      document.getElementById("m4-pop-title").textContent = DIST_LABELS[distKey] || "Population (1–10)";
+      const pop = getM4Population(), N = pop.length, n = parseInt(document.getElementById("m4-n").value, 10) || 5;
+      const sumFX = pop.reduce((a, b) => a + b, 0), mu = sumFX / N;
+      const variance = pop.reduce((a, b) => a + (b - mu) ** 2, 0) / N, sigma = Math.sqrt(variance), se = sigma / Math.sqrt(n);
+      const kTotal = sampleMeans.length, sumXBar = kTotal ? sampleMeans.reduce((a, b) => a + b, 0) : 0, muBar = kTotal ? sumXBar / kTotal : null;
+
+      document.getElementById("m4-k-val").textContent = String(kTotal);
+      document.getElementById("m4-pop-mean").textContent = fmt(mu);
+      document.getElementById("m4-samp-mean").textContent = muBar === null ? "—" : fmt(muBar);
+      document.getElementById("m4-se-val").textContent = fmt(se);
+
+      const popHost = document.getElementById("m4-pop-plot"); popHost.innerHTML = "";
+      const counts = Array(10).fill(0); pop.forEach(v => { if (v >= 1 && v <= 10) counts[v - 1]++; });
+      const maxC = Math.max(...counts, 1), W = 440, H = 220, pad = { l: 34, r: 14, t: 16, b: 28 };
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}` }), pw = W - pad.l - pad.r, ph = H - pad.t - pad.b, bw = pw / 10;
+      for (let i = 0; i <= 4; i++) {
+        const yv = Math.round((maxC / 4) * i), py = pad.t + ph - (yv / maxC) * ph;
+        svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: py, y2: py, stroke: "#e2e8f0" }));
+        const t = el("text", { x: pad.l - 6, y: py + 4, "text-anchor": "end", "font-size": 10, fill: "#64748b" });
+        t.textContent = yv; svg.appendChild(t);
+      }
+      counts.forEach((c, i) => {
+        const h = (c / maxC) * ph, x = pad.l + i * bw + bw * 0.15;
+        const rect = el("rect", { x, y: pad.t + ph - h, width: bw * 0.7, height: h, fill: PALETTE[i], rx: 3 });
+        attachTip(rect, `Value ${i + 1}: ${c}`); svg.appendChild(rect);
+        const lbl = el("text", { x: x + bw * 0.35, y: H - 10, "text-anchor": "middle", "font-size": 10, fill: "#334155" });
+        lbl.textContent = i + 1; svg.appendChild(lbl);
+      });
+      const muX = pad.l + ((mu - 0.5) / 10) * pw;
+      svg.appendChild(el("line", { x1: muX, x2: muX, y1: pad.t, y2: pad.t + ph, stroke: "#d97706", "stroke-width": 2, "stroke-dasharray": "5,4" }));
+      popHost.appendChild(svg);
+
+      const sampHost = document.getElementById("m4-samp-plot"); sampHost.innerHTML = "";
+      const S_W = 560, SH = 220, sp = { l: 38, r: 16, t: 16, b: 28 };
+      const sSvg = el("svg", { viewBox: `0 0 ${S_W} ${SH}` }), spw = S_W - sp.l - sp.r, sph = SH - sp.t - sp.b, bins = 20, binCounts = Array(bins).fill(0);
+      sampleMeans.forEach(m => { const idx = Math.min(bins - 1, Math.max(0, Math.floor(((m - 1) / 9) * bins))); binCounts[idx]++; });
+      const maxB = Math.max(...binCounts, 1), sbw = spw / bins;
+      for (let i = 0; i <= 4; i++) {
+        const yv = Math.round((maxB / 4) * i), py = sp.t + sph - (yv / maxB) * sph;
+        sSvg.appendChild(el("line", { x1: sp.l, x2: S_W - sp.r, y1: py, y2: py, stroke: "#e2e8f0" }));
+        const t = el("text", { x: sp.l - 6, y: py + 4, "text-anchor": "end", "font-size": 10, fill: "#64748b" });
+        t.textContent = yv; sSvg.appendChild(t);
+      }
+      binCounts.forEach((c, i) => {
+        const h = (c / maxB) * sph, x = sp.l + i * sbw + 1;
+        const rect = el("rect", { x, y: sp.t + sph - h, width: Math.max(sbw - 2, 2), height: h, fill: "#2563eb", rx: 2 });
+        attachTip(rect, `x̄ in [${fmt(1 + (i / bins) * 9)}, ${fmt(1 + ((i + 1) / bins) * 9)}]: ${c}`); sSvg.appendChild(rect);
+      });
+      [1, 3, 5, 7, 9, 10].forEach(tick => {
+        const tx = sp.l + ((tick - 1) / 9) * spw;
+        const lbl = el("text", { x: tx, y: SH - 10, "text-anchor": "middle", "font-size": 10, fill: "#334155" });
+        lbl.textContent = tick; sSvg.appendChild(lbl);
+      });
+      if (muBar !== null) {
+        const mbX = sp.l + Math.min(1, Math.max(0, (muBar - 1) / 9)) * spw;
+        sSvg.appendChild(el("line", { x1: mbX, x2: mbX, y1: sp.t, y2: sp.t + sph, stroke: "#d97706", "stroke-width": 2, "stroke-dasharray": "5,4" }));
+      }
+      sampHost.appendChild(sSvg);
+
+      let tableSumF = 0, tableSumFSq = 0;
+      const tbodyHTML = counts.map((f, idx) => {
+        const x = idx + 1, diff = x - mu, sq = diff * diff, fSq = f * sq;
+        tableSumF += f; tableSumFSq += fSq;
+        return `<tr><td>${x}</td><td>${f}</td><td>${diff >= 0 ? "+" : ""}${diff.toFixed(2)}</td><td>${sq.toFixed(4)}</td><td>${fSq.toFixed(4)}</td></tr>`;
+      }).join("");
+      document.getElementById("m4-pop-tbody").innerHTML = `${tbodyHTML}<tr class="total-row"><td>Total</td><td>${tableSumF}</td><td>—</td><td>—</td><td>${tableSumFSq.toFixed(2)}</td></tr>`;
+      document.getElementById("m4-pop-mu-formula").textContent = `μ = (Σ f·x) / N = ${fmt(sumFX)} / ${N} = ${mu.toFixed(2)}`;
+      document.getElementById("m4-pop-var-formula").textContent = `σ² = Σ f(x − μ)² / N = ${tableSumFSq.toFixed(2)} / ${N} = ${variance.toFixed(4)}`;
+      document.getElementById("m4-pop-sd-formula").textContent = `σ = √σ² = √${variance.toFixed(4)} = ${sigma.toFixed(2)}`;
+      document.getElementById("m4-se-formula").textContent = `SE = σ / √n = ${sigma.toFixed(4)} / √${n} = ${se.toFixed(2)}`;
+      if (muBar === null) {
+        document.getElementById("m4-mubar-formula").textContent = `μₓ̄ = (Σ x̄ᵢ) / k = —`;
+        document.getElementById("m4-compare-line").textContent = `E(x̄) = μ = ${mu.toFixed(2)}`;
+      } else {
+        const diff = muBar - mu;
+        document.getElementById("m4-mubar-formula").textContent = `μₓ̄ = (Σ x̄ᵢ) / k = ${sumXBar.toFixed(2)} / ${kTotal} = ${muBar.toFixed(2)}`;
+        document.getElementById("m4-compare-line").textContent = `E(x̄) = μ = ${mu.toFixed(2)}  |  μₓ̄ − μ = ${diff >= 0 ? "+" : ""}${diff.toFixed(2)} (k = ${kTotal})`;
+      }
+    }
+
+    /* ================= MODULE 5: BIRTHDAY PARADOX ================= */
+    function dayToDate(day) {
+      let rem = day;
+      for (const [mon, days] of MONTH_DAYS) {
+        if (rem <= days) return `${mon} ${rem}`;
+        rem -= days;
+      }
+      return "Dec 31";
+    }
+    function bpProbNoMatch(n) {
+      if (n <= 1) return 1;
+      if (n > 365) return 0;
+      let p = 1;
+      for (let i = 0; i < n; i++) p *= (365 - i) / 365;
+      return p;
+    }
+    function bpAdd(count) {
+      for (let i = 0; i < count; i++) bpBirthdays.push(Math.floor(Math.random() * 365) + 1);
+      bpRender();
+    }
+    function bpReset() { bpBirthdays = []; bpRender(); }
+
+    function bpRender() {
+      const n = bpBirthdays.length, pNoMatch = bpProbNoMatch(n), pMatch = 1 - pNoMatch;
+      const counts = new Map(); bpBirthdays.forEach(d => counts.set(d, (counts.get(d) || 0) + 1));
+      const matchedDays = [...counts.entries()].filter(([, c]) => c > 1).sort((a, b) => a[0] - b[0]);
+
+      document.getElementById("bp-n-val").textContent = String(n);
+      document.getElementById("bp-prob-match").textContent = `${(pMatch * 100).toFixed(2)}%`;
+      document.getElementById("bp-prob-nomatch").textContent = `${(pNoMatch * 100).toFixed(2)}%`;
+      document.getElementById("bp-stack-count").textContent = `${n} picked`;
+
+      const matchCard = document.getElementById("bp-match-card");
+      const matchTitle = document.getElementById("bp-match-title");
+      const matchDetail = document.getElementById("bp-match-detail");
+      if (matchedDays.length > 0) {
+        matchCard.classList.remove("no-match"); matchCard.classList.add("has-match");
+        matchTitle.textContent = "Match Found!";
+        matchDetail.textContent = matchedDays.map(([d, c]) => `Day ${d} (${dayToDate(d)}) ×${c}`).join(", ");
+      } else {
+        matchCard.classList.remove("has-match"); matchCard.classList.add("no-match");
+        matchTitle.textContent = "No Match Yet";
+        matchDetail.textContent = n === 0 ? "—" : `${n} unique`;
+      }
+
+      const stackHost = document.getElementById("bp-stack");
+      if (n === 0) {
+        stackHost.innerHTML = `<div class="bp-empty">Empty</div>`;
+      } else {
+        stackHost.innerHTML = bpBirthdays.map((day, idx) => {
+          const isMatch = counts.get(day) > 1;
+          return `<div class="bp-item${isMatch ? " match" : ""}"><div class="bp-item-left"><span class="bp-idx">#${idx + 1}</span><span class="bp-date">${dayToDate(day)}</span><span class="bp-day">Day ${day} / 365</span></div>${isMatch ? `<span class="bp-match-badge">MATCH</span>` : ""}</div>`;
+        }).join("");
+      }
+
+      const evalEl = document.getElementById("bp-eval-formula");
+      if (n === 0) evalEl.textContent = `n = 0:  P(match) = 0.00%  |  P(no match) = 100.00%`;
+      else if (n === 1) evalEl.textContent = `n = 1:  P(match) = 1 − (365/365) = 0.00%`;
+      else if (n > 365) evalEl.textContent = `n = ${n} (> 365):  P(match) = 100.00%`;
+      else evalEl.textContent = `n = ${n}:  P(no match) = ${pNoMatch.toFixed(4)} (${(pNoMatch * 100).toFixed(2)}%)  |  P(match) = ${pMatch.toFixed(4)} (${(pMatch * 100).toFixed(2)}%)`;
+
+      bpRenderCurve(n, pMatch);
+    }
+
+    function bpRenderCurve(currentN, currentP) {
+      const host = document.getElementById("bp-curve-plot"); host.innerHTML = "";
+      const W = 600, H = 300, pad = { l: 48, r: 22, t: 20, b: 38 };
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b, maxN = 70;
+      const xPos = nv => pad.l + ((nv - 1) / (maxN - 1)) * pw;
+      const yPos = pv => pad.t + ph - pv * ph;
+
+      [0, 0.25, 0.5, 0.75, 1].forEach(pv => {
+        const py = yPos(pv);
+        svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: py, y2: py, stroke: pv === 0.5 ? "#d97706" : "#e2e8f0", "stroke-width": pv === 0.5 ? 1.5 : 1, "stroke-dasharray": pv === 0.5 ? "6,4" : "" }));
+        const t = el("text", { x: pad.l - 8, y: py + 4, "text-anchor": "end", "font-size": 11, fill: pv === 0.5 ? "#b45309" : "#64748b", "font-weight": pv === 0.5 ? "700" : "400" });
+        t.textContent = `${Math.round(pv * 100)}%`; svg.appendChild(t);
+      });
+      [1, 10, 23, 30, 40, 50, 60, 70].forEach(nv => {
+        const lbl = el("text", { x: xPos(nv), y: H - 14, "text-anchor": "middle", "font-size": 11, fill: nv === 23 ? "#b45309" : "#334155", "font-weight": nv === 23 ? "700" : "400" });
+        lbl.textContent = nv; svg.appendChild(lbl);
+      });
+      const x23 = xPos(23);
+      svg.appendChild(el("line", { x1: x23, x2: x23, y1: pad.t, y2: pad.t + ph, stroke: "#d97706", "stroke-width": 1.5, "stroke-dasharray": "6,4" }));
+      const lbl23 = el("text", { x: x23 + 6, y: pad.t + 14, "font-size": 11, "font-weight": 700, fill: "#b45309" });
+      lbl23.textContent = "n = 23 (50.73%)"; svg.appendChild(lbl23);
+
+      const pts = [];
+      for (let i = 1; i <= maxN; i++) pts.push(`${xPos(i)},${yPos(1 - bpProbNoMatch(i))}`);
+      svg.appendChild(el("polygon", { points: `${xPos(1)},${yPos(0)} ${pts.join(" ")} ${xPos(maxN)},${yPos(0)}`, fill: "rgba(37, 99, 235, 0.12)" }));
+      svg.appendChild(el("polyline", { points: pts.join(" "), fill: "none", stroke: "#2563eb", "stroke-width": 2.5 }));
+
+      for (let i = 1; i <= maxN; i++) {
+        const pi = 1 - bpProbNoMatch(i);
+        const hit = el("circle", { cx: xPos(i), cy: yPos(pi), r: 5, fill: "transparent" });
+        attachTip(hit, `n = ${i}: ${(pi * 100).toFixed(2)}%`); svg.appendChild(hit);
+      }
+
+      if (currentN >= 1) {
+        const cn = Math.min(currentN, maxN), cp = currentN > maxN ? 1 : currentP;
+        const dot = el("circle", { cx: xPos(cn), cy: yPos(cp), r: 6.5, fill: "#dc2626", stroke: "#fff", "stroke-width": 2.5 });
+        attachTip(dot, `n = ${currentN}: ${(currentP * 100).toFixed(2)}%`); svg.appendChild(dot);
+      }
+      host.appendChild(svg);
+    }
+
+    /* ================= SHARED DISTRIBUTION MATH ================= */
+    function normPDF(x) {
+      return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+    }
+    function erf(x) {
+      const sign = x >= 0 ? 1 : -1, ax = Math.abs(x);
+      const t = 1 / (1 + 0.3275911 * ax);
+      const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429;
+      return sign * (1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-ax * ax));
+    }
+    function normCDF(x) { return 0.5 * (1 + erf(x / Math.SQRT2)); }
+    function normInv(p) {
+      let lo = -5, hi = 5;
+      for (let i = 0; i < 60; i++) {
+        const mid = (lo + hi) / 2;
+        if (normCDF(mid) < p) lo = mid; else hi = mid;
+      }
+      return (lo + hi) / 2;
+    }
+    function areaPath(xPos, yPos, xStart, xEnd, steps = 80) {
+      const pts = [`${xPos(xStart)},${yPos(0)}`];
+      for (let i = 0; i <= steps; i++) {
+        const xv = xStart + (i / steps) * (xEnd - xStart);
+        pts.push(`${xPos(xv)},${yPos(normPDF(xv))}`);
+      }
+      pts.push(`${xPos(xEnd)},${yPos(0)}`);
+      return pts.join(" ");
+    }
+
+    /* ================= MODULE 6: CONCEPTUAL HYPOTHESIS TESTING ================= */
+    function c6SetTail(t) {
+      c6Tail = t;
+      document.getElementById("c6-tail-two").classList.toggle("active", t === "two");
+      document.getElementById("c6-tail-right").classList.toggle("active", t === "right");
+      document.getElementById("c6-tail-left").classList.toggle("active", t === "left");
+      c6Render();
+    }
+    function c6SetAlpha(a) {
+      c6Alpha = Math.min(0.20, Math.max(0.01, a));
+      document.getElementById("c6-alpha-slider").value = c6Alpha.toFixed(2);
+      document.getElementById("c6-alpha-val").textContent = c6Alpha.toFixed(2);
+      document.getElementById("c6-alpha-01").classList.toggle("active", Math.abs(c6Alpha - 0.01) < 0.001);
+      document.getElementById("c6-alpha-05").classList.toggle("active", Math.abs(c6Alpha - 0.05) < 0.001);
+      document.getElementById("c6-alpha-10").classList.toggle("active", Math.abs(c6Alpha - 0.10) < 0.001);
+      c6Render();
+    }
+    function c6Render() {
+      const h0 = parseFloat(document.getElementById("c6-h0").value) || 0;
+      const ts = parseFloat(document.getElementById("c6-ts").value);
+      document.getElementById("c6-ts-val").textContent = ts.toFixed(2);
+
+      const critHalf = normInv(1 - c6Alpha / 2);
+      const critOne = normInv(1 - c6Alpha);
+
+      let reject = false, critText = "", hypText = "", tailDesc = "";
+      if (c6Tail === "two") {
+        reject = Math.abs(ts) >= critHalf;
+        critText = `Critical Value = ±${critHalf.toFixed(2)}`;
+        hypText = `H₀ = ${fmt(h0)} | H₁ ≠ ${fmt(h0)}`;
+        tailDesc = `Two-tailed (${(c6Alpha / 2).toFixed(3)} per tail)`;
+      } else if (c6Tail === "right") {
+        reject = ts >= critOne;
+        critText = `Critical Value = +${critOne.toFixed(2)}`;
+        hypText = `H₀ = ${fmt(h0)} | H₁ > ${fmt(h0)}`;
+        tailDesc = `Right-tailed (${c6Alpha.toFixed(2)} upper tail)`;
+      } else {
+        reject = ts <= -critOne;
+        critText = `Critical Value = −${critOne.toFixed(2)}`;
+        hypText = `H₀ = ${fmt(h0)} | H₁ < ${fmt(h0)}`;
+        tailDesc = `Left-tailed (${c6Alpha.toFixed(2)} lower tail)`;
+      }
+
+      const host = document.getElementById("c6-bell-plot"); host.innerHTML = "";
+      const W = 720, H = 225, pad = { l: 42, r: 36, t: 22, b: 38 };
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+      const xMin = -4, xMax = 4, yMax = 0.44;
+      const xPos = v => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+      const yPos = v => pad.t + ph - (v / yMax) * ph;
+
+      if (c6Tail === "two") {
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, -critHalf, critHalf), fill: "rgba(37, 99, 235, 0.16)" }));
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, xMin, -critHalf), fill: "rgba(220, 38, 38, 0.28)" }));
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, critHalf, xMax), fill: "rgba(220, 38, 38, 0.28)" }));
+      } else if (c6Tail === "right") {
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, xMin, critOne), fill: "rgba(37, 99, 235, 0.16)" }));
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, critOne, xMax), fill: "rgba(220, 38, 38, 0.28)" }));
+      } else {
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, -critOne, xMax), fill: "rgba(37, 99, 235, 0.16)" }));
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, xMin, -critOne), fill: "rgba(220, 38, 38, 0.28)" }));
+      }
+
+      const curvePts = [];
+      for (let i = 0; i <= 160; i++) {
+        const xv = xMin + (i / 160) * (xMax - xMin);
+        curvePts.push(`${xPos(xv)},${yPos(normPDF(xv))}`);
+      }
+      svg.appendChild(el("polyline", { points: curvePts.join(" "), fill: "none", stroke: "#1e40af", "stroke-width": 2.4 }));
+      svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yPos(0), y2: yPos(0), stroke: "#475569", "stroke-width": 1.3 }));
+
+      for (let t = -4; t <= 4; t++) {
+        const tx = xPos(t);
+        svg.appendChild(el("line", { x1: tx, x2: tx, y1: yPos(0), y2: yPos(0) + 5, stroke: "#475569" }));
+        const lt = el("text", { x: tx, y: yPos(0) + 20, "text-anchor": "middle", "font-size": 11, fill: "#0f172a", "font-weight": t === 0 ? "700" : "400" });
+        lt.textContent = t === 0 ? `H₀ (${fmt(h0)})` : (t > 0 ? `+${t}` : `${t}`);
+        svg.appendChild(lt);
+      }
+
+      const drawCrit = (cv, label) => {
+        const cx = xPos(cv);
+        svg.appendChild(el("line", { x1: cx, x2: cx, y1: pad.t, y2: yPos(0), stroke: "#dc2626", "stroke-width": 2, "stroke-dasharray": "5,4" }));
+        const lt = el("text", { x: cx, y: pad.t - 6, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "#dc2626" });
+        lt.textContent = label; svg.appendChild(lt);
+      };
+      if (c6Tail === "two") {
+        drawCrit(-critHalf, `−${critHalf.toFixed(2)}`);
+        drawCrit(critHalf, `+${critHalf.toFixed(2)}`);
+      } else if (c6Tail === "right") {
+        drawCrit(critOne, `+${critOne.toFixed(2)}`);
+      } else {
+        drawCrit(-critOne, `−${critOne.toFixed(2)}`);
+      }
+
+      const tsClamped = Math.max(-3.95, Math.min(3.95, ts));
+      const px = xPos(tsClamped), py = yPos(normPDF(tsClamped));
+      const pinColor = reject ? "#dc2626" : "#059669";
+      svg.appendChild(el("line", { x1: px, x2: px, y1: yPos(0), y2: Math.min(py, yPos(0) - 24), stroke: pinColor, "stroke-width": 3 }));
+      svg.appendChild(el("circle", { cx: px, cy: py, r: 10, fill: pinColor, opacity: 0.22 }));
+      const pinDot = el("circle", { cx: px, cy: py, r: 6, fill: pinColor, stroke: "#fff", "stroke-width": 2 });
+      attachTip(pinDot, `test_statistic = ${ts >= 0 ? "+" : ""}${ts.toFixed(2)}`);
+      svg.appendChild(pinDot);
+      const tag = el("text", { x: px, y: Math.max(pad.t + 12, py - 12), "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: pinColor });
+      tag.textContent = `test_statistic = ${ts >= 0 ? "+" : ""}${ts.toFixed(2)}`;
+      svg.appendChild(tag);
+      host.appendChild(svg);
+
+      document.getElementById("c6-hyp-text").textContent = hypText;
+      document.getElementById("c6-tail-desc").textContent = tailDesc;
+      document.getElementById("c6-ts-text").textContent = `test_statistic = ${ts >= 0 ? "+" : ""}${ts.toFixed(2)}`;
+      document.getElementById("c6-crit-text").textContent = critText;
+
+      const decCard = document.getElementById("c6-decision-card");
+      const decTitle = document.getElementById("c6-decision-title");
+      const decSub = document.getElementById("c6-decision-sub");
+      if (reject) {
+        decCard.classList.remove("fail"); decCard.classList.add("reject");
+        decTitle.textContent = "Reject H₀";
+        decSub.textContent = `test_statistic inside rejection region (α = ${c6Alpha.toFixed(2)})`;
+      } else {
+        decCard.classList.remove("reject"); decCard.classList.add("fail");
+        decTitle.textContent = "Fail to Reject H₀";
+        decSub.textContent = `test_statistic inside non-rejection region (α = ${c6Alpha.toFixed(2)})`;
+      }
+    }
+
+    /* ================= MODULE 7: ONE-SAMPLE Z-TEST ================= */
+    function htSetTail(t) {
+      htTail = t;
+      document.getElementById("ht-tail-two").classList.toggle("active", t === "two");
+      document.getElementById("ht-tail-right").classList.toggle("active", t === "right");
+      document.getElementById("ht-tail-left").classList.toggle("active", t === "left");
+      htRender();
+    }
+    function htSetAlpha(a) {
+      htAlpha = Math.min(0.20, Math.max(0.01, a));
+      document.getElementById("ht-alpha-slider").value = htAlpha.toFixed(2);
+      document.getElementById("ht-alpha-val").textContent = htAlpha.toFixed(2);
+      document.getElementById("ht-alpha-01").classList.toggle("active", Math.abs(htAlpha - 0.01) < 0.001);
+      document.getElementById("ht-alpha-05").classList.toggle("active", Math.abs(htAlpha - 0.05) < 0.001);
+      document.getElementById("ht-alpha-10").classList.toggle("active", Math.abs(htAlpha - 0.10) < 0.001);
+      htRender();
+    }
+    function htUse50TrialData() {
+      const data = m1Data.length ? m1Data : INITIAL_50;
+      const n = data.length;
+      const mean = data.reduce((a, b) => a + b, 0) / n;
+      const sigma = Math.sqrt(data.reduce((a, b) => a + (b - mean) ** 2, 0) / n);
+      document.getElementById("ht-mu0").value = "5.5";
+      document.getElementById("ht-xbar").value = mean.toFixed(2);
+      document.getElementById("ht-n").value = Math.min(200, Math.max(5, n));
+      document.getElementById("ht-s").value = Math.min(5.0, Math.max(0.5, sigma)).toFixed(2);
+      htRender();
+    }
+    function htRender() {
+      const mu0 = parseFloat(document.getElementById("ht-mu0").value) || 5.5;
+      const xbar = parseFloat(document.getElementById("ht-xbar").value);
+      const n = parseInt(document.getElementById("ht-n").value, 10);
+      const s = parseFloat(document.getElementById("ht-s").value);
+
+      document.getElementById("ht-xbar-val").textContent = xbar.toFixed(2);
+      document.getElementById("ht-n-val").textContent = String(n);
+      document.getElementById("ht-s-val").textContent = s.toFixed(2);
+
+      const se = s / Math.sqrt(n);
+      const z = (xbar - mu0) / se;
+      const zAlphaHalf = normInv(1 - htAlpha / 2);
+      const zAlpha = normInv(1 - htAlpha);
+
+      let pVal = 1, reject = false, critText = "", hypText = "", tailDesc = "";
+      if (htTail === "two") {
+        pVal = 2 * (1 - normCDF(Math.abs(z)));
+        reject = Math.abs(z) >= zAlphaHalf;
+        critText = `z_crit = ±${zAlphaHalf.toFixed(2)}`;
+        hypText = `H₀: μ = ${fmt(mu0)} | H₁: μ ≠ ${fmt(mu0)}`;
+        tailDesc = `Two-tailed (${(htAlpha / 2).toFixed(3)} per tail)`;
+      } else if (htTail === "right") {
+        pVal = 1 - normCDF(z);
+        reject = z >= zAlpha;
+        critText = `z_crit = +${zAlpha.toFixed(2)}`;
+        hypText = `H₀: μ = ${fmt(mu0)} | H₁: μ > ${fmt(mu0)}`;
+        tailDesc = `Right-tailed (${htAlpha.toFixed(2)} upper tail)`;
+      } else {
+        pVal = normCDF(z);
+        reject = z <= -zAlpha;
+        critText = `z_crit = −${zAlpha.toFixed(2)}`;
+        hypText = `H₀: μ = ${fmt(mu0)} | H₁: μ < ${fmt(mu0)}`;
+        tailDesc = `Left-tailed (${htAlpha.toFixed(2)} lower tail)`;
+      }
+
+      const host = document.getElementById("ht-bell-plot"); host.innerHTML = "";
+      const W = 720, H = 225, pad = { l: 42, r: 36, t: 22, b: 56 };
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+      const zMin = -4, zMax = 4, yMax = 0.44;
+      const xPos = zv => pad.l + ((zv - zMin) / (zMax - zMin)) * pw;
+      const yPos = yv => pad.t + ph - (yv / yMax) * ph;
+
+      if (htTail === "two") {
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, -zAlphaHalf, zAlphaHalf), fill: "rgba(37, 99, 235, 0.16)" }));
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, zMin, -zAlphaHalf), fill: "rgba(220, 38, 38, 0.28)" }));
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, zAlphaHalf, zMax), fill: "rgba(220, 38, 38, 0.28)" }));
+      } else if (htTail === "right") {
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, zMin, zAlpha), fill: "rgba(37, 99, 235, 0.16)" }));
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, zAlpha, zMax), fill: "rgba(220, 38, 38, 0.28)" }));
+      } else {
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, -zAlpha, zMax), fill: "rgba(37, 99, 235, 0.16)" }));
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, zMin, -zAlpha), fill: "rgba(220, 38, 38, 0.28)" }));
+      }
+
+      const curvePts = [];
+      for (let i = 0; i <= 160; i++) {
+        const zv = zMin + (i / 160) * (zMax - zMin);
+        curvePts.push(`${xPos(zv)},${yPos(normPDF(zv))}`);
+      }
+      svg.appendChild(el("polyline", { points: curvePts.join(" "), fill: "none", stroke: "#1e40af", "stroke-width": 2.4 }));
+      svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yPos(0), y2: yPos(0), stroke: "#475569", "stroke-width": 1.3 }));
+
+      for (let zt = -4; zt <= 4; zt++) {
+        const tx = xPos(zt);
+        svg.appendChild(el("line", { x1: tx, x2: tx, y1: yPos(0), y2: yPos(0) + 5, stroke: "#475569" }));
+        const lz = el("text", { x: tx, y: yPos(0) + 19, "text-anchor": "middle", "font-size": 11, fill: "#0f172a", "font-weight": zt === 0 ? "700" : "400" });
+        lz.textContent = zt > 0 ? `+${zt}` : `${zt}`; svg.appendChild(lz);
+        const lx = el("text", { x: tx, y: yPos(0) + 37, "text-anchor": "middle", "font-size": 10.5, fill: "#64748b" });
+        lx.textContent = (mu0 + zt * se).toFixed(2); svg.appendChild(lx);
+      }
+      const zAxisLbl = el("text", { x: pad.l - 8, y: yPos(0) + 19, "text-anchor": "end", "font-size": 10.5, fill: "#0f172a", "font-weight": "700" });
+      zAxisLbl.textContent = "z:"; svg.appendChild(zAxisLbl);
+      const xAxisLbl = el("text", { x: pad.l - 8, y: yPos(0) + 37, "text-anchor": "end", "font-size": 10.5, fill: "#64748b", "font-weight": "700" });
+      xAxisLbl.textContent = "x̄:"; svg.appendChild(xAxisLbl);
+
+      const drawCrit = (zc, label) => {
+        const cx = xPos(zc);
+        svg.appendChild(el("line", { x1: cx, x2: cx, y1: pad.t, y2: yPos(0), stroke: "#dc2626", "stroke-width": 2, "stroke-dasharray": "5,4" }));
+        const lt = el("text", { x: cx, y: pad.t - 6, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "#dc2626" });
+        lt.textContent = label; svg.appendChild(lt);
+      };
+      if (htTail === "two") {
+        drawCrit(-zAlphaHalf, `−${zAlphaHalf.toFixed(2)}`);
+        drawCrit(zAlphaHalf, `+${zAlphaHalf.toFixed(2)}`);
+      } else if (htTail === "right") {
+        drawCrit(zAlpha, `+${zAlpha.toFixed(2)}`);
+      } else {
+        drawCrit(-zAlpha, `−${zAlpha.toFixed(2)}`);
+      }
+
+      const zClamped = Math.max(-3.95, Math.min(3.95, z));
+      const zx = xPos(zClamped), zy = yPos(normPDF(zClamped));
+      const pinColor = reject ? "#dc2626" : "#059669";
+      svg.appendChild(el("line", { x1: zx, x2: zx, y1: yPos(0), y2: Math.min(zy, yPos(0) - 24), stroke: pinColor, "stroke-width": 3 }));
+      svg.appendChild(el("circle", { cx: zx, cy: zy, r: 10, fill: pinColor, opacity: 0.22 }));
+      const pinDot = el("circle", { cx: zx, cy: zy, r: 6, fill: pinColor, stroke: "#fff", "stroke-width": 2 });
+      attachTip(pinDot, `z = ${z >= 0 ? "+" : ""}${z.toFixed(2)} (x̄ = ${xbar.toFixed(2)})`);
+      svg.appendChild(pinDot);
+      const zTag = el("text", { x: zx, y: Math.max(pad.t + 12, zy - 12), "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: pinColor });
+      zTag.textContent = `z=${z >= 0 ? "+" : ""}${z.toFixed(2)}`; svg.appendChild(zTag);
+      host.appendChild(svg);
+
+      const ciLo = xbar - zAlphaHalf * se, ciHi = xbar + zAlphaHalf * se;
+      const ciPct = Math.round((1 - htAlpha) * 100);
+      document.getElementById("ht-ci-title").textContent = `${ciPct}% Confidence Limits: [${ciLo.toFixed(2)}, ${ciHi.toFixed(2)}]`;
+
+      const ciHost = document.getElementById("ht-ci-plot"); ciHost.innerHTML = "";
+      const CW = 720, CH = 64, cp = { l: 42, r: 36 };
+      const cSvg = el("svg", { viewBox: `0 0 ${CW} ${CH}` });
+      const cpw = CW - cp.l - cp.r;
+      const xMinRaw = mu0 + zMin * se, xMaxRaw = mu0 + zMax * se;
+      const cxPos = val => cp.l + Math.max(0, Math.min(1, (val - xMinRaw) / (xMaxRaw - xMinRaw))) * cpw;
+
+      cSvg.appendChild(el("line", { x1: cp.l, x2: CW - cp.r, y1: 32, y2: 32, stroke: "#e2e8f0", "stroke-width": 6, "stroke-linecap": "round" }));
+      const muInside = mu0 >= ciLo && mu0 <= ciHi;
+      const ciColor = muInside ? "#059669" : "#dc2626";
+      const bx1 = cxPos(ciLo), bx2 = cxPos(ciHi);
+      cSvg.appendChild(el("line", { x1: bx1, x2: bx2, y1: 32, y2: 32, stroke: ciColor, "stroke-width": 8, "stroke-linecap": "round" }));
+      const xbDot = el("circle", { cx: cxPos(xbar), cy: 32, r: 5.5, fill: "#fff", stroke: ciColor, "stroke-width": 2.5 });
+      attachTip(xbDot, `x̄ = ${xbar.toFixed(2)} | CI = [${ciLo.toFixed(2)}, ${ciHi.toFixed(2)}]`);
+      cSvg.appendChild(xbDot);
+
+      const m0x = cxPos(mu0);
+      cSvg.appendChild(el("line", { x1: m0x, x2: m0x, y1: 10, y2: 54, stroke: "#d97706", "stroke-width": 2.5, "stroke-dasharray": "4,3" }));
+      const m0Lbl = el("text", { x: m0x, y: 63, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "#b45309" });
+      m0Lbl.textContent = `μ₀=${fmt(mu0)}`; cSvg.appendChild(m0Lbl);
+      const loLbl = el("text", { x: bx1, y: 16, "text-anchor": "middle", "font-size": 10.5, "font-weight": 600, fill: ciColor });
+      loLbl.textContent = ciLo.toFixed(2); cSvg.appendChild(loLbl);
+      const hiLbl = el("text", { x: bx2, y: 16, "text-anchor": "middle", "font-size": 10.5, "font-weight": 600, fill: ciColor });
+      hiLbl.textContent = ciHi.toFixed(2); cSvg.appendChild(hiLbl);
+      ciHost.appendChild(cSvg);
+
+      document.getElementById("ht-hyp-text").textContent = hypText;
+      document.getElementById("ht-tail-desc").textContent = tailDesc;
+      document.getElementById("ht-z-text").textContent = `z = ${z >= 0 ? "+" : ""}${z.toFixed(2)}`;
+      document.getElementById("ht-z-formula").textContent = `(${xbar.toFixed(2)} − ${fmt(mu0)}) / (${s.toFixed(2)} / √${n}) = ${(xbar - mu0).toFixed(2)} / ${se.toFixed(3)}`;
+      document.getElementById("ht-crit-text").textContent = critText;
+      document.getElementById("ht-pval-text").textContent = `p ≈ ${pVal < 0.0001 ? "< 0.0001" : pVal.toFixed(4)} (α = ${htAlpha.toFixed(2)})`;
+
+      const decCard = document.getElementById("ht-decision-card");
+      const decTitle = document.getElementById("ht-decision-title");
+      const decSub = document.getElementById("ht-decision-sub");
+      if (reject) {
+        decCard.classList.remove("fail"); decCard.classList.add("reject");
+        decTitle.textContent = "Reject H₀";
+        decSub.textContent = `Evidence supports H₁ at α = ${htAlpha.toFixed(2)}`;
+      } else {
+        decCard.classList.remove("reject"); decCard.classList.add("fail");
+        decTitle.textContent = "Fail to Reject H₀";
+        decSub.textContent = `Insufficient evidence against H₀ at α = ${htAlpha.toFixed(2)}`;
+      }
+    }
+
+    /* ================= MODULE 8: TWO-SAMPLE Z-TEST ================= */
+    function z2SetTail(t) {
+      z2Tail = t;
+      document.getElementById("z2-tail-two").classList.toggle("active", t === "two");
+      document.getElementById("z2-tail-right").classList.toggle("active", t === "right");
+      document.getElementById("z2-tail-left").classList.toggle("active", t === "left");
+      z2Render();
+    }
+    function z2SetAlpha(a) {
+      z2Alpha = Math.min(0.20, Math.max(0.01, a));
+      document.getElementById("z2-alpha-slider").value = z2Alpha.toFixed(2);
+      document.getElementById("z2-alpha-val").textContent = z2Alpha.toFixed(2);
+      document.getElementById("z2-alpha-01").classList.toggle("active", Math.abs(z2Alpha - 0.01) < 0.001);
+      document.getElementById("z2-alpha-05").classList.toggle("active", Math.abs(z2Alpha - 0.05) < 0.001);
+      document.getElementById("z2-alpha-10").classList.toggle("active", Math.abs(z2Alpha - 0.10) < 0.001);
+      z2Render();
+    }
+    function z2Render() {
+      const d0 = parseFloat(document.getElementById("z2-d0").value) || 0;
+      const x1 = parseFloat(document.getElementById("z2-x1").value);
+      const s1 = parseFloat(document.getElementById("z2-s1").value);
+      const n1 = parseInt(document.getElementById("z2-n1").value, 10);
+      const x2 = parseFloat(document.getElementById("z2-x2").value);
+      const s2 = parseFloat(document.getElementById("z2-s2").value);
+      const n2 = parseInt(document.getElementById("z2-n2").value, 10);
+
+      document.getElementById("z2-x1-val").textContent = x1.toFixed(2);
+      document.getElementById("z2-s1-val").textContent = s1.toFixed(2);
+      document.getElementById("z2-n1-val").textContent = String(n1);
+      document.getElementById("z2-x2-val").textContent = x2.toFixed(2);
+      document.getElementById("z2-s2-val").textContent = s2.toFixed(2);
+      document.getElementById("z2-n2-val").textContent = String(n2);
+
+      const d = x1 - x2;
+      const se = Math.sqrt((s1 * s1) / n1 + (s2 * s2) / n2);
+      const z = (d - d0) / se;
+      const zAlphaHalf = normInv(1 - z2Alpha / 2);
+      const zAlpha = normInv(1 - z2Alpha);
+
+      let pVal = 1, reject = false, critText = "", hypText = "", tailDesc = "";
+      if (z2Tail === "two") {
+        pVal = 2 * (1 - normCDF(Math.abs(z)));
+        reject = Math.abs(z) >= zAlphaHalf;
+        critText = `z_crit = ±${zAlphaHalf.toFixed(2)}`;
+        hypText = `H₀: μ₁−μ₂ = ${fmt(d0)} | H₁: μ₁−μ₂ ≠ ${fmt(d0)}`;
+        tailDesc = `Two-tailed (${(z2Alpha / 2).toFixed(3)} per tail)`;
+      } else if (z2Tail === "right") {
+        pVal = 1 - normCDF(z);
+        reject = z >= zAlpha;
+        critText = `z_crit = +${zAlpha.toFixed(2)}`;
+        hypText = `H₀: μ₁−μ₂ = ${fmt(d0)} | H₁: μ₁−μ₂ > ${fmt(d0)}`;
+        tailDesc = `Right-tailed (${z2Alpha.toFixed(2)} upper tail)`;
+      } else {
+        pVal = normCDF(z);
+        reject = z <= -zAlpha;
+        critText = `z_crit = −${zAlpha.toFixed(2)}`;
+        hypText = `H₀: μ₁−μ₂ = ${fmt(d0)} | H₁: μ₁−μ₂ < ${fmt(d0)}`;
+        tailDesc = `Left-tailed (${z2Alpha.toFixed(2)} lower tail)`;
+      }
+
+      const host = document.getElementById("z2-bell-plot"); host.innerHTML = "";
+      const W = 720, H = 225, pad = { l: 42, r: 36, t: 22, b: 56 };
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+      const zMin = -4, zMax = 4, yMax = 0.44;
+      const xPos = zv => pad.l + ((zv - zMin) / (zMax - zMin)) * pw;
+      const yPos = yv => pad.t + ph - (yv / yMax) * ph;
+
+      if (z2Tail === "two") {
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, -zAlphaHalf, zAlphaHalf), fill: "rgba(37, 99, 235, 0.16)" }));
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, zMin, -zAlphaHalf), fill: "rgba(220, 38, 38, 0.28)" }));
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, zAlphaHalf, zMax), fill: "rgba(220, 38, 38, 0.28)" }));
+      } else if (z2Tail === "right") {
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, zMin, zAlpha), fill: "rgba(37, 99, 235, 0.16)" }));
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, zAlpha, zMax), fill: "rgba(220, 38, 38, 0.28)" }));
+      } else {
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, -zAlpha, zMax), fill: "rgba(37, 99, 235, 0.16)" }));
+        svg.appendChild(el("polygon", { points: areaPath(xPos, yPos, zMin, -zAlpha), fill: "rgba(220, 38, 38, 0.28)" }));
+      }
+
+      const curvePts = [];
+      for (let i = 0; i <= 160; i++) {
+        const zv = zMin + (i / 160) * (zMax - zMin);
+        curvePts.push(`${xPos(zv)},${yPos(normPDF(zv))}`);
+      }
+      svg.appendChild(el("polyline", { points: curvePts.join(" "), fill: "none", stroke: "#1e40af", "stroke-width": 2.4 }));
+      svg.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yPos(0), y2: yPos(0), stroke: "#475569", "stroke-width": 1.3 }));
+
+      for (let zt = -4; zt <= 4; zt++) {
+        const tx = xPos(zt);
+        svg.appendChild(el("line", { x1: tx, x2: tx, y1: yPos(0), y2: yPos(0) + 5, stroke: "#475569" }));
+        const lz = el("text", { x: tx, y: yPos(0) + 19, "text-anchor": "middle", "font-size": 11, fill: "#0f172a", "font-weight": zt === 0 ? "700" : "400" });
+        lz.textContent = zt > 0 ? `+${zt}` : `${zt}`; svg.appendChild(lz);
+        const ld = el("text", { x: tx, y: yPos(0) + 37, "text-anchor": "middle", "font-size": 10.5, fill: "#64748b" });
+        ld.textContent = (d0 + zt * se).toFixed(2); svg.appendChild(ld);
+      }
+      const zAxisLbl = el("text", { x: pad.l - 8, y: yPos(0) + 19, "text-anchor": "end", "font-size": 10.5, fill: "#0f172a", "font-weight": "700" });
+      zAxisLbl.textContent = "z:"; svg.appendChild(zAxisLbl);
+      const dAxisLbl = el("text", { x: pad.l - 8, y: yPos(0) + 37, "text-anchor": "end", "font-size": 10, fill: "#64748b", "font-weight": "700" });
+      dAxisLbl.textContent = "x̄₁−x̄₂:"; svg.appendChild(dAxisLbl);
+
+      const drawCrit = (zc, label) => {
+        const cx = xPos(zc);
+        svg.appendChild(el("line", { x1: cx, x2: cx, y1: pad.t, y2: yPos(0), stroke: "#dc2626", "stroke-width": 2, "stroke-dasharray": "5,4" }));
+        const lt = el("text", { x: cx, y: pad.t - 6, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "#dc2626" });
+        lt.textContent = label; svg.appendChild(lt);
+      };
+      if (z2Tail === "two") {
+        drawCrit(-zAlphaHalf, `−${zAlphaHalf.toFixed(2)}`);
+        drawCrit(zAlphaHalf, `+${zAlphaHalf.toFixed(2)}`);
+      } else if (z2Tail === "right") {
+        drawCrit(zAlpha, `+${zAlpha.toFixed(2)}`);
+      } else {
+        drawCrit(-zAlpha, `−${zAlpha.toFixed(2)}`);
+      }
+
+      const zClamped = Math.max(-3.95, Math.min(3.95, z));
+      const zx = xPos(zClamped), zy = yPos(normPDF(zClamped));
+      const pinColor = reject ? "#dc2626" : "#059669";
+      svg.appendChild(el("line", { x1: zx, x2: zx, y1: yPos(0), y2: Math.min(zy, yPos(0) - 24), stroke: pinColor, "stroke-width": 3 }));
+      svg.appendChild(el("circle", { cx: zx, cy: zy, r: 10, fill: pinColor, opacity: 0.22 }));
+      const pinDot = el("circle", { cx: zx, cy: zy, r: 6, fill: pinColor, stroke: "#fff", "stroke-width": 2 });
+      attachTip(pinDot, `z = ${z >= 0 ? "+" : ""}${z.toFixed(2)} (x̄₁−x̄₂ = ${d.toFixed(2)})`);
+      svg.appendChild(pinDot);
+      const zTag = el("text", { x: zx, y: Math.max(pad.t + 12, zy - 12), "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: pinColor });
+      zTag.textContent = `z=${z >= 0 ? "+" : ""}${z.toFixed(2)}`; svg.appendChild(zTag);
+      host.appendChild(svg);
+
+      const ciLo = d - zAlphaHalf * se, ciHi = d + zAlphaHalf * se;
+      const ciPct = Math.round((1 - z2Alpha) * 100);
+      document.getElementById("z2-ci-title").textContent = `${ciPct}% Confidence Interval for μ₁ − μ₂: [${ciLo.toFixed(2)}, ${ciHi.toFixed(2)}]`;
+
+      const ciHost = document.getElementById("z2-ci-plot"); ciHost.innerHTML = "";
+      const CW = 720, CH = 64, cp = { l: 42, r: 36 };
+      const cSvg = el("svg", { viewBox: `0 0 ${CW} ${CH}` });
+      const cpw = CW - cp.l - cp.r;
+      const dMinRaw = d0 + zMin * se, dMaxRaw = d0 + zMax * se;
+      const cxPos = val => cp.l + Math.max(0, Math.min(1, (val - dMinRaw) / (dMaxRaw - dMinRaw))) * cpw;
+
+      cSvg.appendChild(el("line", { x1: cp.l, x2: CW - cp.r, y1: 32, y2: 32, stroke: "#e2e8f0", "stroke-width": 6, "stroke-linecap": "round" }));
+      const d0Inside = d0 >= ciLo && d0 <= ciHi;
+      const ciColor = d0Inside ? "#059669" : "#dc2626";
+      const bx1 = cxPos(ciLo), bx2 = cxPos(ciHi);
+      cSvg.appendChild(el("line", { x1: bx1, x2: bx2, y1: 32, y2: 32, stroke: ciColor, "stroke-width": 8, "stroke-linecap": "round" }));
+      const dDot = el("circle", { cx: cxPos(d), cy: 32, r: 5.5, fill: "#fff", stroke: ciColor, "stroke-width": 2.5 });
+      attachTip(dDot, `x̄₁−x̄₂ = ${d.toFixed(2)} | CI = [${ciLo.toFixed(2)}, ${ciHi.toFixed(2)}]`);
+      cSvg.appendChild(dDot);
+
+      const d0x = cxPos(d0);
+      cSvg.appendChild(el("line", { x1: d0x, x2: d0x, y1: 10, y2: 54, stroke: "#d97706", "stroke-width": 2.5, "stroke-dasharray": "4,3" }));
+      const d0Lbl = el("text", { x: d0x, y: 63, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "#b45309" });
+      d0Lbl.textContent = `Δ₀=${fmt(d0)}`; cSvg.appendChild(d0Lbl);
+      const loLbl = el("text", { x: bx1, y: 16, "text-anchor": "middle", "font-size": 10.5, "font-weight": 600, fill: ciColor });
+      loLbl.textContent = ciLo.toFixed(2); cSvg.appendChild(loLbl);
+      const hiLbl = el("text", { x: bx2, y: 16, "text-anchor": "middle", "font-size": 10.5, "font-weight": 600, fill: ciColor });
+      hiLbl.textContent = ciHi.toFixed(2); cSvg.appendChild(hiLbl);
+      ciHost.appendChild(cSvg);
+
+      document.getElementById("z2-hyp-text").textContent = hypText;
+      document.getElementById("z2-tail-desc").textContent = tailDesc;
+      document.getElementById("z2-diff-text").textContent = `d = ${d >= 0 ? "+" : ""}${d.toFixed(2)} | SE = ${se.toFixed(3)}`;
+      document.getElementById("z2-se-formula").textContent = `√(${s1.toFixed(2)}²/${n1} + ${s2.toFixed(2)}²/${n2}) = ${se.toFixed(3)}`;
+      document.getElementById("z2-z-text").textContent = `z = ${z >= 0 ? "+" : ""}${z.toFixed(2)}`;
+      document.getElementById("z2-z-formula").textContent = `((${x1.toFixed(2)} − ${x2.toFixed(2)}) − ${fmt(d0)}) / ${se.toFixed(3)} = ${(d - d0).toFixed(2)} / ${se.toFixed(3)}`;
+      document.getElementById("z2-crit-text").textContent = critText;
+      document.getElementById("z2-pval-text").textContent = `p ≈ ${pVal < 0.0001 ? "< 0.0001" : pVal.toFixed(4)} (α = ${z2Alpha.toFixed(2)})`;
+      document.getElementById("z2-ci-limits").textContent = `[${ciLo.toFixed(2)}, ${ciHi.toFixed(2)}]`;
+      document.getElementById("z2-ci-sub").textContent = `${ciPct}% CI for μ₁ − μ₂`;
+
+      const decCard = document.getElementById("z2-decision-card");
+      const decTitle = document.getElementById("z2-decision-title");
+      const decSub = document.getElementById("z2-decision-sub");
+      if (reject) {
+        decCard.classList.remove("fail"); decCard.classList.add("reject");
+        decTitle.textContent = "Reject H₀";
+        decSub.textContent = `Evidence supports H₁ at α = ${z2Alpha.toFixed(2)}`;
+      } else {
+        decCard.classList.remove("reject"); decCard.classList.add("fail");
+        decTitle.textContent = "Fail to Reject H₀";
+        decSub.textContent = `Insufficient evidence against H₀ at α = ${z2Alpha.toFixed(2)}`;
+      }
+    }
+
+    // Initialize ALL 8 modules automatically on load
+    renderM1All();
+    renderM2Inputs();
+    m2Plot();
+    renderM3Inputs();
+    m3Update();
+    m4Render();
+    bpRender();
+    c6Render();
+    htRender();
+    z2Render();
+  </script>
+</body>
+</html>
